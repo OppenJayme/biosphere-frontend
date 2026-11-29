@@ -141,7 +141,7 @@ export function PublicWebsiteWorkspace({
       <div
         className={
           sideBySide
-            ? "grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:gap-4"
+            ? "grid grid-cols-1 items-start gap-6 xl:grid-cols-2 2xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:gap-4"
             : "space-y-6"
         }
       >
