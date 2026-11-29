@@ -55,11 +55,23 @@ export function parseAuditLogListQuery(
     action: boundedText(params.action),
     affectedRecordType: boundedText(params.affectedRecordType),
     affectedRecordId: UUID_PATTERN.test(firstValue(params.affectedRecordId) ?? "") ? firstValue(params.affectedRecordId)!.toLowerCase() : "",
+    showSignIns: firstValue(params.signIns) === "show",
     fromDate: dateOnly(params.fromDate),
     toDate: dateOnly(params.toDate),
     page: Math.min(positiveInteger(params.page, 1), 1_000_000),
     limit,
   };
+}
+
+/** The module the sign-in events are recorded under. */
+export const SIGN_IN_MODULE = "auth";
+
+/**
+ * Whether sign-ins are left out of this list. A module filter or a one-record history asks for
+ * something specific, so nothing is hidden from those.
+ */
+export function hidesSignIns(query: Pick<AuditLogListQuery, "showSignIns" | "module" | "affectedRecordId">) {
+  return !query.showSignIns && !query.module && !query.affectedRecordId;
 }
 
 export function auditLogDateRangeError(query: AuditLogListQuery): string | null {
@@ -80,6 +92,7 @@ export function auditLogListHref(query: AuditLogListQuery, page = query.page) {
     params.set("affectedRecordType", query.affectedRecordType);
   }
   if (query.affectedRecordId) params.set("affectedRecordId", query.affectedRecordId);
+  if (query.showSignIns) params.set("signIns", "show");
   if (query.fromDate) params.set("fromDate", query.fromDate);
   if (query.toDate) params.set("toDate", query.toDate);
   if (query.limit !== DEFAULT_AUDIT_PAGE_SIZE) params.set("limit", String(query.limit));

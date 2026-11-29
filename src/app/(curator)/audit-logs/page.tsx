@@ -7,7 +7,9 @@ import { listAuditLogs } from "@/features/audit/api";
 import {
   auditLogDateRangeError,
   auditLogListHref,
+  hidesSignIns,
   parseAuditLogListQuery,
+  SIGN_IN_MODULE,
 } from "@/features/audit/query";
 import type { AuditLogPage } from "@/features/audit/types";
 import { ApiError } from "@/lib/api-client";
@@ -33,7 +35,10 @@ export default async function AuditLogsPage({ searchParams }: AuditLogsPageProps
 
   if (!errorMessage) {
     try {
-      auditPage = await listAuditLogs(query);
+      auditPage = await listAuditLogs({
+        ...query,
+        excludeModule: hidesSignIns(query) ? SIGN_IN_MODULE : undefined,
+      });
       recordLabels = await resolveAuditRecordLabels(auditPage.items);
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {

@@ -14,6 +14,8 @@ type ListAuditLogsParams = {
   limit: number;
   /** Only entries performed by this user_account id. */
   actorId?: string;
+  /** Leave out one module, e.g. sign-ins ("auth"). Needs a backend that accepts excludeModule. */
+  excludeModule?: string;
 } & Partial<Omit<AuditLogListQuery, "page" | "limit">>;
 
 export async function listAuditLogs(params: ListAuditLogsParams): Promise<AuditLogPage> {
@@ -35,6 +37,7 @@ export async function listAuditLogs(params: ListAuditLogsParams): Promise<AuditL
   }
   if (params.affectedRecordId) query.set("affectedRecordId", params.affectedRecordId);
   if (params.actorId) query.set("actorId", params.actorId);
+  if (params.excludeModule) query.set("excludeModule", params.excludeModule);
   if (from) query.set("from", from);
   if (to) query.set("to", to);
 
