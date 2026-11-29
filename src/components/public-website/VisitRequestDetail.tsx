@@ -9,7 +9,6 @@ import {
   ChatIcon,
   CheckIcon,
   ClipboardIcon,
-  ClockIcon,
   ListIcon,
   MailIcon,
   RefreshIcon,
@@ -44,19 +43,16 @@ import {
   ActionRow,
   DecisionNote,
   EmailVisitorForm,
-  HistoryTimeline,
   InfoRow,
   MessageThread,
-  MessagesJumpLink,
   NoteForm,
-  NotesList,
+  RecordLinks,
   StatusChangeForm,
   VisitorEmailFields,
   actionButtonClasses,
   actionButtonSecondaryClasses,
   managementColumnsClasses,
   messageCount,
-  noteCount,
   panelClasses,
   primaryButtonClasses,
   secondaryButtonClasses,
@@ -259,7 +255,19 @@ export function VisitRequestDetail({
             </div>
             <VisitStatusBadge status={request.status} />
           </div>
-          <MessagesJumpLink targetId={MESSAGES_ID} count={messageCount(visitorMessage, history)} />
+          <RecordLinks
+            recordId={request.id}
+            messagesId={MESSAGES_ID}
+            messageCount={messageCount(visitorMessage, history)}
+            entries={history}
+            currentAccountId={currentAccountId}
+            history={{
+              submittedAt: request.createdAt,
+              referredFrom: request.sourceInquiryId ? request.sourceInquiryId.slice(0, 8).toUpperCase() : null,
+              statusLabels: VISIT_REQUEST_STATUS_LABELS,
+              mailboxStatus,
+            }}
+          />
 
           {request.approvedSchedule && (
             <p className="flex items-center gap-2 rounded-lg bg-forest-50 px-3 py-2 text-xs font-semibold text-forest-800">
@@ -468,31 +476,6 @@ export function VisitRequestDetail({
             </ul>
           </div>
         )}
-      </Collapsible>
-
-      <Collapsible
-        key={`notes-${request.id}`}
-        icon={ChatIcon}
-        title="Notes"
-        summary={`${noteCount(history)} ${noteCount(history) === 1 ? "note" : "notes"}`}
-      >
-        <NotesList entries={history} currentAccountId={currentAccountId} />
-      </Collapsible>
-
-      <Collapsible
-        key={`history-${request.id}`}
-        icon={ClockIcon}
-        title="History"
-        summary="Status changes, emails and notes in order"
-      >
-        <HistoryTimeline
-          submittedAt={request.createdAt}
-          referredFrom={request.sourceInquiryId ? request.sourceInquiryId.slice(0, 8).toUpperCase() : null}
-          entries={history}
-          statusLabels={VISIT_REQUEST_STATUS_LABELS}
-          currentAccountId={currentAccountId}
-          mailboxStatus={mailboxStatus}
-        />
       </Collapsible>
     </div>
   );

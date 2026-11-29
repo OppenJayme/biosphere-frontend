@@ -2,8 +2,18 @@
 
 "use client";
 
-import { useActionState, useId, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
+import {
+  useActionState,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactNode,
+  type SVGProps,
+} from "react";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { ModalButton } from "@/components/ui/ModalButton";
 import { AlertTriangleIcon, ChatIcon, CheckIcon, ClockIcon, MailIcon, RefreshIcon } from "@/components/icons";
 import type { CuratorActionState } from "@/features/public-submissions/email-form";
 import { formatTimestamp } from "@/features/public-submissions/format";
@@ -535,17 +545,8 @@ export type VisitorMessage = { label: string; text: string; receivedAt: string }
  * A message's full text. Long ones scroll inside a capped box, so it is a focusable, labelled region:
  * keyboard users can tab to it and scroll with the arrow keys.
  */
-function MessageBody({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div
-      role="region"
-      aria-label={label}
-      tabIndex={0}
-      className="mt-1.5 max-h-80 overflow-y-auto whitespace-pre-line break-words rounded-sm text-sm text-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700"
-    >
-      {children}
-    </div>
-  );
+function MessageBody({ children }: { children: ReactNode }) {
+  return <div className="mt-1.5 whitespace-pre-line break-words text-sm text-zinc-800">{children}</div>;
 }
 
 /** How many items the Messages panel lists, for the jump link. */
@@ -553,16 +554,65 @@ export function messageCount(visitorMessage: VisitorMessage | null, entries: Com
   return (visitorMessage ? 1 : 0) + (entries ? emailThread(entries).length : 0);
 }
 
-/** "Messages (N)" link in the record card that jumps to the Messages panel. */
-export function MessagesJumpLink({ targetId, count }: { targetId: string; count: number }) {
+const recordLinkClasses =
+  "inline-flex items-center gap-1.5 rounded-lg border border-forest-700/40 bg-forest-50 px-2.5 py-1 text-xs font-semibold text-forest-800 hover:bg-forest-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700";
+
+/**
+ * "Messages (N)", "Notes (N)" and "History" in the record card. Messages jumps to its panel; notes
+ * and history open in a dialog instead of lengthening the page (curator feedback, 2026-11-29).
+ */
+export function RecordLinks({
+  recordId,
+  messagesId,
+  messageCount: messages,
+  entries,
+  currentAccountId,
+  history,
+}: {
+  recordId: string;
+  messagesId: string;
+  messageCount: number;
+  entries: CommunicationEntry[] | null;
+  currentAccountId: string | null;
+  history: Omit<Parameters<typeof HistoryTimeline>[0], "entries" | "currentAccountId">;
+}) {
+  const notes = noteCount(entries);
   return (
-    <a
-      href={`#${targetId}`}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-forest-700/40 bg-forest-50 px-2.5 py-1 text-xs font-semibold text-forest-800 hover:bg-forest-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700"
-    >
-      <MailIcon className="h-3.5 w-3.5" />
-      Messages ({count})
-    </a>
+    <div className="flex flex-wrap gap-2">
+      <a href={`#${messagesId}`} className={recordLinkClasses}>
+        <MailIcon className="h-3.5 w-3.5" />
+        Messages ({messages})
+      </a>
+      <ModalButton
+        key={`notes-${recordId}`}
+        label={
+          <>
+            <ChatIcon className="h-3.5 w-3.5" />
+            Notes ({notes})
+          </>
+        }
+        title="Notes"
+        description="Internal notes for curators, oldest first. They are never emailed to the visitor."
+        className={recordLinkClasses}
+      >
+        <NotesList entries={entries} currentAccountId={currentAccountId} />
+      </ModalButton>
+      <ModalButton
+        key={`history-${recordId}`}
+        label={
+          <>
+            <ClockIcon className="h-3.5 w-3.5" />
+            History
+          </>
+        }
+        title="History"
+        description="Status changes, emails and notes in order. Visitor replies appear once they are imported from the museum mailbox."
+        className={recordLinkClasses}
+        size="lg"
+      >
+        <HistoryTimeline {...history} entries={entries} currentAccountId={currentAccountId} />
+      </ModalButton>
+    </div>
   );
 }
 
@@ -584,6 +634,13 @@ export function MessageThread({
 }) {
   const emails = entries ? emailThread(entries) : [];
   const headingId = `${id}-heading`;
+  const listRef = useRef<HTMLDivElement>(null);
+
+  // Like a chat, the thread opens on the newest message and follows new ones as they arrive.
+  useEffect(() => {
+    const list = listRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
+  }, [emails.length]);
 
   // scroll-mt clears the sticky curator top bar (up to ~110px tall when it wraps) on a jump.
   return (
@@ -594,10 +651,18 @@ export function MessageThread({
           Messages
         </h3>
         <p className="mt-1 text-xs text-zinc-500">
-          What the visitor wrote and every email to and from them, oldest first. Notes and status changes are
-          under Notes and History below.
+          What the visitor wrote and every email to and from them, oldest first, newest at the bottom. Notes and
+          status changes open from Notes and History on the record.
         </p>
       </div>
+      {/* The thread scrolls inside its own box, so a long conversation does not lengthen the page. */}
+      <div
+        ref={listRef}
+        role="region"
+        aria-label="Messages, oldest first"
+        tabIndex={0}
+        className="max-h-[min(32rem,60dvh)] overflow-y-auto overscroll-contain rounded-lg pr-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700"
+      >
       <ol className="space-y-2.5">
         {visitorMessage && (
           <li className="rounded-lg bg-violet-50/70 px-3 py-2.5 ring-1 ring-violet-200">
@@ -605,7 +670,7 @@ export function MessageThread({
             <p className="text-[0.6875rem] text-zinc-500">
               From the visitor · {formatTimestamp(visitorMessage.receivedAt)}
             </p>
-            <MessageBody label={visitorMessage.label}>{visitorMessage.text}</MessageBody>
+            <MessageBody>{visitorMessage.text}</MessageBody>
           </li>
         )}
         {emails.map((entry) => (
@@ -621,12 +686,11 @@ export function MessageThread({
             </p>
             {entry.subject && <p className="mt-1 break-words text-xs font-medium text-zinc-800">{entry.subject}</p>}
             {isOutboundEmail(entry) && <DeliveryWarning result={entry.deliveryResult} />}
-            <MessageBody label={`${entryTypeLabel(entry.type)}, ${formatTimestamp(entry.sentAt ?? entry.createdAt)}`}>
-              {entry.message}
-            </MessageBody>
+            <MessageBody>{entry.message}</MessageBody>
           </li>
         ))}
       </ol>
+      </div>
       {entries === null && (
         <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
           Emails could not be loaded. Reload the page to try again.
@@ -757,8 +821,8 @@ function internalNotes(entries: CommunicationEntry[]) {
 }
 
 /**
- * The record's timeline, oldest first, opened by the visitor's own submission. Shown inside a
- * collapsible section, which supplies the heading.
+ * The record's timeline, oldest first, opened by the visitor's own submission. Shown inside the
+ * History dialog, which supplies the heading.
  */
 export function HistoryTimeline({
   submittedAt,
