@@ -10,7 +10,6 @@ import {
   activateArAsset,
   deactivateArAsset,
   handOverCurator,
-  onboardCurator,
   removeArAsset,
   resendCuratorInvite,
   updateCuratorStatus,
@@ -20,11 +19,9 @@ import {
   readArAssetActivateForm,
   readCuratorHandoverForm,
   readCuratorStatusForm,
-  readOnboardCuratorForm,
   type ArAssetCommandState,
   type CuratorHandoverFormState,
   type CuratorStatusFormState,
-  type OnboardFormState,
   type ResendInviteFormState,
 } from "./form";
 import { getDeveloperAccess } from "./session";
@@ -94,31 +91,6 @@ async function requireDeveloper() {
 
 const NOT_DEVELOPER = "Your account is not authorized for restricted developer functions.";
 
-export async function onboardCuratorAction(
-  _previousState: OnboardFormState,
-  formData: FormData,
-): Promise<OnboardFormState> {
-  void _previousState;
-  const parsed = readOnboardCuratorForm(formData);
-  if (!(await requireDeveloper())) return { values: parsed.values, message: NOT_DEVELOPER };
-  if (!parsed.result.success) {
-    return { values: parsed.values, message: firstValidationMessage(parsed.result.error) };
-  }
-
-  try {
-    await onboardCurator(parsed.result.data);
-  } catch (error) {
-    return { values: parsed.values, message: developerError(error, "onboard") };
-  }
-
-  revalidatePath("/developer");
-  return {
-    values: { email: "", fullName: "" },
-    success: `A password-setup invitation was sent to ${parsed.result.data.email}.`,
-  };
-}
-
-/** Emails a new password-setup link while the curator's invitation is still pending (REQ-4.2-02). */
 export async function resendCuratorInviteAction(
   curatorId: string,
   _previousState: ResendInviteFormState,

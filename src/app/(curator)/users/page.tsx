@@ -4,6 +4,9 @@ import { AlertTriangleIcon } from "@/components/icons";
 import { StatCard } from "@/components/ui/StatCard";
 import { InviteCuratorDialog } from "@/components/users/InviteCuratorDialog";
 import { UsersWorkspace } from "@/components/users/UsersWorkspace";
+import { InvitationRequestsPanel } from "@/components/invitations/InvitationRequestsPanel";
+import { listInvitationRequests } from "@/features/account-invitations/api";
+import type { InvitationRequest } from "@/features/account-invitations/types";
 import { listUserAccounts } from "@/features/user-accounts/api";
 import type { UserAccount } from "@/features/user-accounts/types";
 import { buildUserStats, toAccountUser } from "@/features/user-accounts/view";
@@ -20,6 +23,7 @@ export default async function UsersPage() {
   if (!user) redirect("/login?from=/users");
 
   let accounts: UserAccount[] | null = null;
+  const requestsPromise = listInvitationRequests().catch((): InvitationRequest[] | null => null);
   try {
     accounts = await listUserAccounts();
   } catch (error) {
@@ -28,6 +32,7 @@ export default async function UsersPage() {
     }
     // Anything else (backend down, 403, bad payload) shows the error state below.
   }
+  const requests = await requestsPromise;
 
   const account = await getAccountInfo();
   const users = accounts?.map((item) => toAccountUser(item, account?.accountId ?? null)) ?? null;
@@ -36,7 +41,7 @@ export default async function UsersPage() {
     <div className="space-y-5">
       <PageHeader
         title="Users"
-        description="View and invite curator accounts, and check invitation status and recent activity."
+        description="View curator accounts, request invitations (the Developer approves them), approve the Developer's requests, and check invitation status and recent activity."
         actions={<InviteCuratorDialog />}
       />
 
@@ -47,6 +52,8 @@ export default async function UsersPage() {
               <StatCard key={stat.label} {...stat} />
             ))}
           </div>
+
+          <InvitationRequestsPanel requests={requests} />
 
           <UsersWorkspace users={users} />
         </>

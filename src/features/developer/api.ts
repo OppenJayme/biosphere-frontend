@@ -3,7 +3,7 @@
 import "server-only";
 import type { z } from "zod";
 import { apiFetch } from "@/lib/api-client";
-import type { CuratorHandoverInput, CuratorStatusInput, OnboardCuratorInput } from "./form";
+import type { CuratorHandoverInput, CuratorStatusInput } from "./form";
 import {
   arAssetRemovedSchema,
   arAssetSchema,
@@ -29,14 +29,6 @@ export async function listCuratorAccounts() {
     cache: "no-store",
   });
   return parse(curatorAccountListSchema, response, "curator account list");
-}
-
-export async function onboardCurator(input: OnboardCuratorInput) {
-  const response = await apiFetch<unknown>("/developer/curators/onboard", {
-    method: "POST",
-    body: JSON.stringify(input),
-  });
-  return parse(curatorAccountSchema, response, "curator onboarding");
 }
 
 /** Emails a new password-setup link while the curator's invitation is still pending. */
