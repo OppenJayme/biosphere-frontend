@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 vi.mock("@/features/mailbox-sync/actions", () => ({ checkVisitorRepliesAction: vi.fn() }));
 
 import type { CommunicationEntry } from "@/features/public-submissions/history";
-import { MessageThread, MessagesJumpLink, messageCount } from "./DetailParts";
+import { MessageThread, RecordLinks, messageCount } from "./DetailParts";
 
 const curatorId = "22222222-2222-4222-8222-222222222222";
 
@@ -79,12 +79,13 @@ describe("MessageThread", () => {
     expect(html).not.toContain("<details");
   });
 
-  it("lets keyboard users reach and scroll each message body", () => {
+  // Curator feedback 2026-11-29: a long conversation lengthened the whole page.
+  it("scrolls the thread in one keyboard-reachable box instead of lengthening the page", () => {
     const html = render([sentEmail, reply]);
-    expect(html.match(/role="region"/g)).toHaveLength(3);
-    expect(html.match(/tabindex="0"/g)).toHaveLength(3);
-    expect(html).toContain('aria-label="Inquiry message"');
-    expect(html).toContain('aria-label="Visitor reply, ');
+    expect(html.match(/role="region"/g)).toHaveLength(1);
+    expect(html.match(/tabindex="0"/g)).toHaveLength(1);
+    expect(html).toContain('aria-label="Messages, oldest first"');
+    expect(html).toContain("overflow-y-auto");
   });
 
   it("says who each email is from and how it was delivered", () => {
@@ -104,16 +105,29 @@ describe("MessageThread", () => {
   });
 });
 
-describe("Messages jump link", () => {
+describe("Record links", () => {
   it("counts the visitor's message plus emails, not notes", () => {
     expect(messageCount(visitorMessage, [note, sentEmail, reply])).toBe(3);
     expect(messageCount(null, [note])).toBe(0);
     expect(messageCount(visitorMessage, null)).toBe(1);
   });
 
-  it("links to the panel", () => {
-    const html = renderToStaticMarkup(createElement(MessagesJumpLink, { targetId: "visit-messages", count: 2 }));
+  it("links to the messages and opens notes and history in dialogs", () => {
+    const html = renderToStaticMarkup(
+      createElement(RecordLinks, {
+        recordId: "visit-1",
+        messagesId: "visit-messages",
+        messageCount: 2,
+        entries: [note, sentEmail],
+        currentAccountId: curatorId,
+        history: { submittedAt: visitorMessage.receivedAt, statusLabels: {}, mailboxStatus: null },
+      }),
+    );
     expect(html).toContain('href="#visit-messages"');
     expect(html).toContain("Messages (2)");
+    expect(html).toContain("Notes (1)");
+    expect(html.match(/aria-haspopup="dialog"/g)).toHaveLength(2);
+    expect(html.match(/<dialog/g)).toHaveLength(2);
+    expect(html).toContain(note.message);
   });
 });

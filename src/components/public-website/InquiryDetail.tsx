@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRightIcon, ChatIcon, ClockIcon, MailIcon, RefreshIcon } from "@/components/icons";
-import { Collapsible } from "@/components/ui/Collapsible";
+import { ArrowRightIcon, ChatIcon, MailIcon, RefreshIcon } from "@/components/icons";
 import { ModalButton } from "@/components/ui/ModalButton";
 import {
   addInquiryNoteAction,
@@ -26,18 +25,15 @@ import { publicWebsiteHref, type ReturnQuery } from "@/features/public-submissio
 import {
   ActionRow,
   EmailVisitorForm,
-  HistoryTimeline,
   InfoRow,
   MessageThread,
-  MessagesJumpLink,
   NoteForm,
-  NotesList,
+  RecordLinks,
   StatusChangeForm,
   actionButtonClasses,
   actionButtonSecondaryClasses,
   managementColumnsClasses,
   messageCount,
-  noteCount,
   panelClasses,
   primaryButtonClasses,
   type StatusOption,
@@ -126,7 +122,14 @@ export function InquiryDetail({
             </div>
             <InquiryStatusBadge status={inquiry.status} />
           </div>
-          <MessagesJumpLink targetId={MESSAGES_ID} count={messageCount(visitorMessage, history)} />
+          <RecordLinks
+            recordId={inquiry.id}
+            messagesId={MESSAGES_ID}
+            messageCount={messageCount(visitorMessage, history)}
+            entries={history}
+            currentAccountId={currentAccountId}
+            history={{ submittedAt: inquiry.createdAt, statusLabels: INQUIRY_STATUS_LABELS, mailboxStatus }}
+          />
 
           <dl className="divide-y divide-black/5 border-y border-black/5">
             {/* The visitor's own reference number, quoted in emails and follow-ups. */}
@@ -238,33 +241,6 @@ export function InquiryDetail({
         />
       </div>
 
-      {/* Reference information stays collapsed until a curator asks for it. */}
-      <Collapsible
-        key={`notes-${inquiry.id}`}
-        icon={ChatIcon}
-        title="Notes"
-        summary={`${noteCount(history)} ${noteCount(history) === 1 ? "note" : "notes"}`}
-      >
-        <NotesList entries={history} currentAccountId={currentAccountId} />
-      </Collapsible>
-
-      <Collapsible
-        key={`history-${inquiry.id}`}
-        icon={ClockIcon}
-        title="History"
-        summary="Status changes, emails and notes in order"
-      >
-        <p className="text-xs text-zinc-500">
-          Visitor email replies appear here once they are imported from the museum mailbox.
-        </p>
-        <HistoryTimeline
-          submittedAt={inquiry.createdAt}
-          entries={history}
-          statusLabels={INQUIRY_STATUS_LABELS}
-          currentAccountId={currentAccountId}
-          mailboxStatus={mailboxStatus}
-        />
-      </Collapsible>
     </div>
   );
 }

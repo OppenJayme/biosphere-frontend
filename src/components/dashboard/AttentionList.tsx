@@ -1,6 +1,21 @@
 import Link from "next/link";
-import { CheckIcon } from "@/components/icons";
+import type { ComponentType, SVGProps } from "react";
+import { CalendarIcon, CheckIcon, CubeIcon, MailIcon, PawIcon } from "@/components/icons";
 import type { AttentionItem } from "@/features/dashboard/types";
+
+type Tone = { icon: ComponentType<SVGProps<SVGSVGElement>>; card: string; iconColor: string };
+
+// Each task wears the colour and icon of the sidebar destination it leads to (see nav-accents.ts),
+// on a light tint so the dark text stays easy to read (curator feedback, 2026-11-29). Full class
+// names so Tailwind finds them.
+const TONES: Record<string, Tone> = {
+  inquiries: { icon: MailIcon, card: "border-blue-200 bg-blue-50", iconColor: "text-blue-600" },
+  visits: { icon: CalendarIcon, card: "border-violet-200 bg-violet-50", iconColor: "text-violet-600" },
+  uncataloged: { icon: PawIcon, card: "border-amber-200 bg-amber-50", iconColor: "text-amber-700" },
+  duplicates: { icon: PawIcon, card: "border-amber-200 bg-amber-50", iconColor: "text-amber-700" },
+  qr: { icon: CubeIcon, card: "border-teal-200 bg-teal-50", iconColor: "text-teal-700" },
+};
+const FALLBACK_TONE: Tone = { icon: CheckIcon, card: "border-zinc-200 bg-zinc-50", iconColor: "text-zinc-600" };
 
 /** "Needs your attention": one sentence and one button per waiting task. */
 export function AttentionList({ items }: { items: AttentionItem[] }) {
@@ -16,18 +31,30 @@ export function AttentionList({ items }: { items: AttentionItem[] }) {
   }
 
   return (
-    <ul className="divide-y divide-black/5">
-      {items.map((item) => (
-        <li key={item.key} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
-          <p className="text-sm text-zinc-800">{item.text}</p>
-          <Link
-            href={item.href}
-            className="shrink-0 rounded-lg border border-forest-700 px-3 py-1.5 text-sm font-semibold text-forest-800 hover:bg-forest-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700"
+    <ul className="space-y-2">
+      {items.map((item) => {
+        const tone = TONES[item.key] ?? FALLBACK_TONE;
+        const Icon = tone.icon;
+        return (
+          <li
+            key={item.key}
+            className={`flex items-center justify-between gap-4 rounded-lg border px-3 py-2.5 ${tone.card}`}
           >
-            {item.action}
-          </Link>
-        </li>
-      ))}
+            <p className="flex min-w-0 items-center gap-2.5 text-sm text-zinc-900">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white">
+                <Icon aria-hidden className={`h-4 w-4 ${tone.iconColor}`} />
+              </span>
+              {item.text}
+            </p>
+            <Link
+              href={item.href}
+              className="shrink-0 rounded-lg border border-forest-700 bg-forest-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-forest-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700"
+            >
+              {item.action}
+            </Link>
+          </li>
+        );
+      })}
     </ul>
   );
 }

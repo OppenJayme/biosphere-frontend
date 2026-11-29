@@ -1,9 +1,11 @@
-import { SearchIcon } from "@/components/icons";
+import Link from "next/link";
+import { ChevronDownIcon, CloseIcon, SearchIcon } from "@/components/icons";
 import { FilterChips } from "@/components/ui/FilterChips";
 import { FILTER_TOGGLE_CLASSES, FilterToggleContent } from "@/components/ui/FilterToggle";
 import { InfoTip } from "@/components/ui/InfoTip";
 import { ClearSpecimenFiltersLink } from "./ClearSpecimenFiltersLink";
 import { ConditionField } from "./ConditionField";
+import { activeSpecimenFilters } from "@/features/specimens/active-filters";
 import {
   ALL_ACTIVE_STATUS_PARAM,
   DEFAULT_SPECIMEN_PAGE_SIZE,
@@ -18,6 +20,7 @@ import {
   type SpecimenStatus,
 } from "@/features/specimens/types";
 import type { StoragePathOption } from "@/features/storage-locations/hierarchy";
+import type { ReactNode } from "react";
 
 const SORT_LABELS: Record<(typeof SPECIMEN_SORT_FIELDS)[number], string> = {
   updatedAt: "Last updated",
@@ -39,6 +42,19 @@ const TAXONOMY_FIELDS = [
   ["genus", "Genus"],
   ["species", "Species"],
 ] as const;
+
+/** A labelled block of related filters inside More filters. */
+function FilterGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <fieldset className="mt-4 border-t border-black/10 pt-3 first:mt-3">
+      <legend className="sr-only">{title}</legend>
+      <p aria-hidden="true" className="text-xs font-semibold uppercase tracking-wide text-zinc-700">
+        {title}
+      </p>
+      <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">{children}</div>
+    </fieldset>
+  );
+}
 
 function enumLabel(value: string) {
   return value
@@ -91,6 +107,11 @@ export function SpecimenToolbar({
     query.specimenCategory.length > 0 ||
     query.gender !== null ||
     query.publicDisplay !== null;
+  const taxonomyOpen = TAXONOMY_FIELDS.some(([name]) => Boolean(query[name]));
+  const activeFilters = activeSpecimenFilters(query, {
+    collection: collections.find((collection) => collection.id === query.collectionId)?.collectionName,
+    storageUnit: storageOptions.find((option) => option.id === query.storageUnitId)?.pathLabel,
+  });
   const hasOtherFilters =
     query.search.length > 0 || query.collectionId !== null || advancedOpen;
   const selectedUnitMissing =
@@ -199,46 +220,23 @@ export function SpecimenToolbar({
               <FilterToggleContent>
                 More filters
                 <InfoTip label="More filters" align="start">
-                  Category, gender, public display, quantity, condition, storage location, tag, date added and taxonomy. Text
+                  Record details, storage and quantity, and taxonomy (folded away until you open it). Text
                   filters must match the whole value (capital letters don&apos;t matter). Dates use Philippine time.
                 </InfoTip>
               </FilterToggleContent>
             </summary>
 
-            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <label className="text-xs font-medium text-zinc-600">
-              Specimen category
-              <input
-                name="specimenCategory"
-                defaultValue={query.specimenCategory}
-                maxLength={100}
-                placeholder="Exact category"
-                className={controlClasses}
-              />
-            </label>
-            <label className="text-xs font-medium text-zinc-600">
-              Gender
-              <select name="gender" defaultValue={query.gender ?? ""} className={controlClasses}>
-                <option value="">All genders</option>
-                {SPECIMEN_GENDERS.map((gender) => (
-                  <option key={gender} value={gender}>{enumLabel(gender)}</option>
-                ))}
-              </select>
-            </label>
-            <label className="text-xs font-medium text-zinc-600">
-              Public eligibility
-              <select
-                name="publicDisplay"
-                defaultValue={query.publicDisplay === null ? "" : String(query.publicDisplay)}
-                className={controlClasses}
-              >
-                <option value="">All eligibility states</option>
-                <option value="true">Eligible</option>
-                <option value="false">Not eligible</option>
-              </select>
-            </label>
-            </div>
-            <div className="mt-3 grid grid-cols-1 gap-3 pb-1 sm:grid-cols-2 xl:grid-cols-4">
+            <FilterGroup title="Record details">
+              <label className="text-xs font-medium text-zinc-600">
+                Specimen category
+                <input
+                  name="specimenCategory"
+                  defaultValue={query.specimenCategory}
+                  maxLength={100}
+                  placeholder="Exact category"
+                  className={controlClasses}
+                />
+              </label>
               <label className="text-xs font-medium text-zinc-600">
                 Classification status
                 <input
@@ -249,17 +247,6 @@ export function SpecimenToolbar({
                   className={controlClasses}
                 />
               </label>
-
-              <label className="text-xs font-medium text-zinc-600">
-                Condition (active lot)
-                <ConditionField
-                  name="conditionClass"
-                  defaultValue={query.conditionClass}
-                  emptyLabel="All conditions"
-                  className={controlClasses}
-                />
-              </label>
-
               <label className="text-xs font-medium text-zinc-600">
                 Tag
                 <input
@@ -270,7 +257,89 @@ export function SpecimenToolbar({
                   className={controlClasses}
                 />
               </label>
+              <label className="text-xs font-medium text-zinc-600">
+                Gender
+                <select name="gender" defaultValue={query.gender ?? ""} className={controlClasses}>
+                  <option value="">All genders</option>
+                  {SPECIMEN_GENDERS.map((gender) => (
+                    <option key={gender} value={gender}>{enumLabel(gender)}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="text-xs font-medium text-zinc-600">
+                Can be shown publicly
+                <select
+                  name="publicDisplay"
+                  defaultValue={query.publicDisplay === null ? "" : String(query.publicDisplay)}
+                  className={controlClasses}
+                >
+                  <option value="">Any</option>
+                  <option value="true">Yes, eligible</option>
+                  <option value="false">No, not eligible</option>
+                </select>
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <label className="text-xs font-medium text-zinc-600">
+                  Added from
+                  <input type="date" name="createdFrom" defaultValue={query.createdFrom} className={controlClasses} />
+                </label>
+                <label className="text-xs font-medium text-zinc-600">
+                  Added to
+                  <input type="date" name="createdTo" defaultValue={query.createdTo} className={controlClasses} />
+                </label>
+              </div>
+            </FilterGroup>
 
+            <FilterGroup title="Storage and quantity">
+              {/* The "directly in it" choice only means something once a location is picked, so it
+                  stays hidden while "All locations" is selected (pure CSS: this form is server-rendered). */}
+              <div className="group/location sm:col-span-2">
+                <label className="block text-xs font-medium text-zinc-600">
+                  Stored in
+                  <select
+                    name="storageUnitId"
+                    defaultValue={query.storageUnitId ?? ""}
+                    disabled={!storageLookupAvailable}
+                    className={controlClasses}
+                  >
+                    <option value="">
+                      {storageLookupAvailable ? "All locations" : "Location lookup unavailable"}
+                    </option>
+                    {selectedUnitMissing && query.storageUnitId && (
+                      <option value={query.storageUnitId}>Selected location unavailable</option>
+                    )}
+                    {storageOptions.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.pathLabel}
+                        {option.archived ? " (archived)" : ""}
+                      </option>
+                    ))}
+                  </select>
+                  {!storageLookupAvailable && query.storageUnitId && (
+                    <input type="hidden" name="storageUnitId" value={query.storageUnitId} />
+                  )}
+                </label>
+                {/* Unticked (the default) includes the drawers, shelves and boxes inside it. */}
+                <label className="mt-2 flex items-center gap-2 text-sm text-zinc-800 group-has-[option[value='']:checked]/location:hidden">
+                  <input
+                    type="checkbox"
+                    name="includeDescendantUnits"
+                    value="false"
+                    defaultChecked={query.includeDescendantUnits === false}
+                    className="h-4 w-4 rounded border-zinc-400 text-forest-700 focus:ring-forest-700"
+                  />
+                  Only lots stored directly in this location, not in the units inside it
+                </label>
+              </div>
+              <label className="text-xs font-medium text-zinc-600">
+                Condition of stored items
+                <ConditionField
+                  name="conditionClass"
+                  defaultValue={query.conditionClass}
+                  emptyLabel="All conditions"
+                  className={controlClasses}
+                />
+              </label>
               <fieldset className="grid grid-cols-2 gap-2">
                 <legend className="sr-only">Total quantity in active lots</legend>
                 <label className="text-xs font-medium text-zinc-600">
@@ -302,69 +371,30 @@ export function SpecimenToolbar({
                   />
                 </label>
               </fieldset>
+            </FilterGroup>
 
-              <div className="grid grid-cols-2 gap-2">
-                <label className="text-xs font-medium text-zinc-600">
-                  Added from
-                  <input type="date" name="createdFrom" defaultValue={query.createdFrom} className={controlClasses} />
-                </label>
-                <label className="text-xs font-medium text-zinc-600">
-                  Added to
-                  <input type="date" name="createdTo" defaultValue={query.createdTo} className={controlClasses} />
-                </label>
+            {/* Seven ranks take half the panel and are the least used, so they fold away until needed. */}
+            <details open={taxonomyOpen} className="group/taxonomy mt-4 border-t border-black/10 pt-3">
+              <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 rounded text-xs font-semibold uppercase tracking-wide text-zinc-700 hover:text-forest-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700 [&::-webkit-details-marker]:hidden">
+                <ChevronDownIcon className="h-4 w-4 -rotate-90 transition-transform group-open/taxonomy:rotate-0 motion-reduce:transition-none" />
+                Taxonomy
+                <span className="font-normal normal-case tracking-normal text-zinc-500">kingdom to species</span>
+              </summary>
+              <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                {TAXONOMY_FIELDS.map(([name, label]) => (
+                  <label key={name} className="text-xs font-medium text-zinc-600">
+                    {label}
+                    <input
+                      name={name}
+                      defaultValue={query[name]}
+                      maxLength={100}
+                      placeholder="Exact name"
+                      className={controlClasses}
+                    />
+                  </label>
+                ))}
               </div>
-
-              <label className="text-xs font-medium text-zinc-600 sm:col-span-2">
-                Storage location (active lot)
-                <select
-                  name="storageUnitId"
-                  defaultValue={query.storageUnitId ?? ""}
-                  disabled={!storageLookupAvailable}
-                  className={controlClasses}
-                >
-                  <option value="">
-                    {storageLookupAvailable ? "All locations" : "Location lookup unavailable"}
-                  </option>
-                  {selectedUnitMissing && query.storageUnitId && (
-                    <option value={query.storageUnitId}>Selected location unavailable</option>
-                  )}
-                  {storageOptions.map((option) => (
-                    <option key={option.id} value={option.id}>
-                      {option.pathLabel}
-                      {option.archived ? " (archived)" : ""}
-                    </option>
-                  ))}
-                </select>
-                {!storageLookupAvailable && query.storageUnitId && (
-                  <input type="hidden" name="storageUnitId" value={query.storageUnitId} />
-                )}
-              </label>
-
-              <label className="text-xs font-medium text-zinc-600 sm:col-span-2">
-                Units inside the location
-                <select
-                  name="includeDescendantUnits"
-                  defaultValue={query.includeDescendantUnits === false ? "false" : "true"}
-                  className={controlClasses}
-                >
-                  <option value="true">Include cabinets, drawers, and other units inside it</option>
-                  <option value="false">Only lots stored directly in it</option>
-                </select>
-              </label>
-
-              {TAXONOMY_FIELDS.map(([name, label]) => (
-                <label key={name} className="text-xs font-medium text-zinc-600">
-                  {label}
-                  <input
-                    name={name}
-                    defaultValue={query[name]}
-                    maxLength={100}
-                    placeholder="Exact name"
-                    className={controlClasses}
-                  />
-                </label>
-              ))}
-            </div>
+            </details>
           </details>
 
           <div className="flex items-center gap-2">
@@ -378,6 +408,26 @@ export function SpecimenToolbar({
           </div>
         </div>
       </form>
+
+      {activeFilters.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 border-t border-black/10 pt-3">
+          <span className="text-xs font-semibold text-zinc-700">Filtered by</span>
+          <ul className="flex flex-wrap gap-2" aria-label="Active filters">
+            {activeFilters.map((filter) => (
+              <li key={filter.key}>
+                <Link
+                  href={filter.removeHref}
+                  aria-label={`Remove filter ${filter.label}`}
+                  className="inline-flex max-w-xs items-center gap-1.5 rounded-full border border-forest-700/40 bg-forest-50 py-1 pl-3 pr-2 text-xs font-medium text-forest-900 hover:bg-forest-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700"
+                >
+                  <span className="truncate">{filter.label}</span>
+                  <CloseIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {filterError && (
         <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">

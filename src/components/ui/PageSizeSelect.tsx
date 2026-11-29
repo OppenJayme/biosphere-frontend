@@ -35,7 +35,7 @@ export function PageSizeSelect({
         value={value}
         disabled={pending}
         onChange={(event) => change(Number(event.target.value))}
-        className="cursor-pointer appearance-none rounded-md border border-black/15 bg-white py-1 pl-2.5 pr-7 text-xs text-zinc-700 focus:border-forest-700 focus:outline-none disabled:cursor-wait disabled:opacity-60"
+        className="cursor-pointer appearance-none rounded-md border border-zinc-400 bg-white py-1 pl-2.5 pr-7 text-xs text-zinc-900 focus:border-forest-700 focus:outline-none disabled:cursor-wait disabled:opacity-60"
       >
         {sizes.map((size) => (
           <option key={size} value={size}>

@@ -68,17 +68,38 @@ export function AuditToolbar({
           </Link>
         </p>
       )}
-      <FilterChips
-        label="Filter by result"
-        chips={RESULT_CHIPS.map((chip) => ({
-          label: chip.label,
-          active: query.result === chip.value,
-          href: auditLogListHref({ ...query, result: chip.value }, 1),
-        }))}
-      />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <FilterChips
+          label="Filter by result"
+          chips={RESULT_CHIPS.map((chip) => ({
+            label: chip.label,
+            active: query.result === chip.value,
+            href: auditLogListHref({ ...query, result: chip.value }, 1),
+          }))}
+        />
+        {/* A module filter or one record's history already asks for something specific. */}
+        {!query.module && !query.affectedRecordId && (
+          <FilterChips
+            label="Sign-ins"
+            chips={[
+              {
+                label: "Changes only",
+                active: !query.showSignIns,
+                href: auditLogListHref({ ...query, showSignIns: false }, 1),
+              },
+              {
+                label: "Include sign-ins",
+                active: query.showSignIns,
+                href: auditLogListHref({ ...query, showSignIns: true }, 1),
+              },
+            ]}
+          />
+        )}
+      </div>
 
       <form action="/audit-logs" method="get" className="space-y-3">
         {query.result && <input type="hidden" name="result" value={query.result} />}
+        {query.showSignIns && <input type="hidden" name="signIns" value="show" />}
         {query.limit !== DEFAULT_AUDIT_PAGE_SIZE && <input type="hidden" name="limit" value={query.limit} />}
         {query.affectedRecordId && <input type="hidden" name="affectedRecordId" value={query.affectedRecordId} />}
         {recordTypeLocked && <input type="hidden" name="affectedRecordType" value={query.affectedRecordType} />}
@@ -149,7 +170,7 @@ export function AuditToolbar({
           {anyFilter && (
             <Link
               href="/audit-logs"
-              className="rounded-lg border border-black/15 px-3.5 py-2 text-sm font-semibold text-zinc-700 hover:bg-sage-100"
+              className="rounded-lg border border-zinc-400 px-3.5 py-2 text-sm font-semibold text-zinc-900 hover:bg-sage-100"
             >
               Clear filters
             </Link>

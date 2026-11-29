@@ -75,8 +75,11 @@ const dateTimeFormatter = new Intl.DateTimeFormat("en-PH", {
 });
 
 const cardClasses = "rounded-xl border border-black/10 bg-white";
-const actionClasses =
-  "inline-flex items-center gap-1.5 rounded-lg border border-black/15 bg-white px-3 py-1.5 text-sm font-medium text-zinc-800 hover:border-forest-700/40 hover:bg-sage-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700";
+// Quick actions share Add specimen's solid green so they stand out from the card; Archive is red.
+const actionBase =
+  "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700";
+const actionClasses = `${actionBase} border-forest-700 bg-forest-700 text-white hover:bg-forest-800`;
+const archiveActionClasses = `${actionBase} border-red-700 bg-red-50 text-red-800 hover:bg-red-100`;
 const tableHeadClasses = "border-y border-black/5 bg-sage-50/60 text-zinc-500";
 
 export function LocationWorkspace({
@@ -258,7 +261,7 @@ export function LocationWorkspace({
             title="Add storage location"
             description={selected.archivedAt ? undefined : `Its parent starts as ${selected.label}; you can change it.`}
             size="lg"
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-forest-700 px-3 py-2 text-sm font-semibold text-forest-800 hover:bg-forest-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-forest-700 bg-forest-700 px-3 py-2 text-sm font-semibold text-white hover:bg-forest-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700"
             label={
               <>
                 <PlusIcon className="h-4 w-4" />
@@ -272,11 +275,11 @@ export function LocationWorkspace({
       </aside>
 
       <main className="min-w-0 space-y-4" aria-busy={dataPending || undefined}>
-        <nav aria-label="Storage location path" className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-500">
+        <nav aria-label="Storage location path" className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-700">
           <MapPinIcon className="h-3.5 w-3.5 text-forest-700" aria-hidden="true" />
           {path.map((unit, index) => (
             <span key={unit.id} className="flex items-center gap-1.5">
-              {index > 0 && <span className="text-zinc-300">/</span>}
+              {index > 0 && <span className="text-zinc-500">/</span>}
               <button
                 type="button"
                 onClick={() => selectUnit(unit.id)}
@@ -411,7 +414,7 @@ function LocationHeader({ unit, parent, units }: { unit: StorageUnit; parent: St
           <ModalButton
             key={`archive-${unit.id}`}
             title={`Archive ${unit.label}?`}
-            className={`${actionClasses} text-red-700 hover:border-red-200 hover:bg-red-50 sm:ml-auto`}
+            className={`${archiveActionClasses} sm:ml-auto`}
             label={<ActionLabel icon={ArchiveIcon}>Archive</ActionLabel>}
           >
             <ArchiveStorageLocationForm unit={unit} />

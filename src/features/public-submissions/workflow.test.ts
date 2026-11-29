@@ -59,9 +59,10 @@ describe("curator page query", () => {
   const noDates = { submittedFrom: "", submittedTo: "", visitDateFrom: "", visitDateTo: "" };
 
   it("drops statuses that don't belong to the tab and caps search", () => {
+    // An unknown status falls back to the default, Pending.
     expect(parsePublicWebsiteQuery({ tab: "visits", status: "REVIEWED" })).toEqual({
       tab: "visits",
-      status: "",
+      status: "PENDING",
       search: "",
       ...noDates,
       view: "list",
@@ -73,6 +74,22 @@ describe("curator page query", () => {
       search: "a".repeat(100),
       ...noDates,
     });
+  });
+
+  // Curator feedback 2026-11-29: the lists open on the work still to do, like Specimens.
+  it("opens on Pending, spells out All, and keeps every status in the calendar", () => {
+    expect(parsePublicWebsiteQuery({}).status).toBe("PENDING");
+    expect(parsePublicWebsiteQuery({ tab: "visits" }).status).toBe("PENDING");
+    const all = parsePublicWebsiteQuery({ status: "all" });
+    expect(all.status).toBe("");
+    expect(publicWebsiteHref(all)).toBe("/public-website?status=all");
+    expect(hasListFilters(all)).toBe(true);
+    expect(hasListFilters(parsePublicWebsiteQuery({}))).toBe(false);
+
+    const calendar = parsePublicWebsiteQuery({ tab: "visits", view: "calendar" });
+    expect(calendar.status).toBe("");
+    expect(hasListFilters(calendar)).toBe(false);
+    expect(publicWebsiteHref(calendar)).toBe("/public-website?tab=visits&view=calendar");
   });
 
   it("keeps real YYYY-MM-DD dates and drops anything else", () => {
@@ -113,7 +130,7 @@ describe("curator page query", () => {
     const id = "5589315f-81fb-49a7-8b1c-df177703e1de";
     expect(parseSelectedId({ selected: id })).toBe(id);
     expect(publicWebsiteHref({ tab: "visits", status: "PENDING", search: "cebu" }, { selected: id })).toBe(
-      `/public-website?tab=visits&status=PENDING&search=cebu&selected=${id}`,
+      `/public-website?tab=visits&search=cebu&selected=${id}`,
     );
     expect(publicWebsiteHref({ tab: "inquiries" })).toBe("/public-website");
   });

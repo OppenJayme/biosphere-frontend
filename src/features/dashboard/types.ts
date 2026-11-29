@@ -91,7 +91,8 @@ export type QueueItem = {
 };
 
 export type SpecimenCatalogStatus = "Uncataloged" | "Cataloged" | "Archived";
-export type SpecimenPublicStatus = "Public" | "Restricted";
+/** Whether a specimen may be shown on the public site (publicDisplay); not whether it is published. */
+export type SpecimenPublicStatus = "Eligible" | "Not eligible";
 
 export type RecentSpecimenRow = {
   id: string;

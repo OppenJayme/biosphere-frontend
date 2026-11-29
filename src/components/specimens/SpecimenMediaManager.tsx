@@ -48,7 +48,7 @@ const fileInputClasses = `${inputClasses} file:mr-3 file:rounded-md file:border-
 
 // Use a defined theme color and visible keyboard focus, not the missing forest-50 token.
 const mediaActionButtonClasses =
-  "rounded-md border border-forest-700 px-3 py-2 text-xs font-semibold text-forest-800 transition-colors enabled:hover:bg-forest-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700 disabled:cursor-not-allowed disabled:opacity-60";
+  "rounded-md border border-forest-700 bg-forest-700 px-3 py-2 text-xs font-semibold text-white transition-colors enabled:hover:bg-forest-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700 disabled:cursor-not-allowed disabled:opacity-60";
 
 async function responseMessage(response: Response) {
   try {
@@ -287,7 +287,7 @@ function ReplaceFileForm({ specimenId, mediaId }: { specimenId: string; mediaId:
         pendingLabel="Replacing image…"
         // requestSubmit runs the required-file check and the upload handler above.
         onConfirm={() => formRef.current?.requestSubmit()}
-        className="rounded-md border border-black/15 px-3 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 disabled:opacity-60"
+        className="rounded-md border border-zinc-400 px-3 py-2 text-xs font-semibold text-zinc-900 hover:bg-zinc-100 disabled:opacity-60"
       />
       {notice && <NoticeBox notice={notice} />}
     </form>

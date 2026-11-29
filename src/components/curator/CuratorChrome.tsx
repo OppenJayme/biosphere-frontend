@@ -45,7 +45,7 @@ export function CuratorChrome({
   }
 
   return (
-    <div className="flex min-h-screen bg-sage-50/60">
+    <div className="flex min-h-screen bg-workspace">
       {/* One notification feed for the bell and the sidebar badges, so their counts always agree. */}
       <NotificationFeedProvider>
         <CuratorSidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} collapsed={collapsed} />

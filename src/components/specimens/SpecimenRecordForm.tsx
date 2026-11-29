@@ -7,7 +7,7 @@
  * Fields, option lists and helper checks are the same as on the separate edit pages.
  */
 import Link from "next/link";
-import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { saveSpecimenRecordAction, type RecordFormState } from "@/features/specimens/record-actions";
 import {
   REMEMBERED_FIELDS,
@@ -121,6 +121,8 @@ export function SpecimenRecordForm({
   const [live, setLive] = useState(initialValues);
   const [remembered, setRemembered] = useState<RememberedField[]>([]);
   const [intent, setIntent] = useState<"draft" | "catalog" | null>(null);
+  // Shown when Save and catalog is pressed before the checklist is complete.
+  const [catalogGuide, setCatalogGuide] = useState<string | null>(null);
 
   // Fill blank fields from the last specimen saved on this device (new records only). Once, on
   // mount: the server render cannot see this device's storage, and a later run would overwrite
@@ -161,6 +163,29 @@ export function SpecimenRecordForm({
   const done = checks.filter((check) => check.passed).length;
   const ready = done === checks.length;
   const missingBySection = new Set(checks.filter((check) => !check.passed).map((check) => check.section));
+
+  /**
+   * Save and catalog stays clickable (curator feedback, 2026-11-29: a greyed-out button gave no
+   * reason). Before the checklist is complete it saves nothing; it says what is missing and takes
+   * the curator to the first missing field instead.
+   */
+  function catalogOrGuide(event: MouseEvent<HTMLButtonElement>) {
+    if (ready) {
+      setCatalogGuide(null);
+      setIntent("catalog");
+      return;
+    }
+    event.preventDefault();
+    const missing = checks.filter((check) => !check.passed);
+    const [first] = missing;
+    setCatalogGuide(
+      `Not cataloged yet: ${missing.length} ${missing.length === 1 ? "item is" : "items are"} still missing. Start with “${first.label}”.`,
+    );
+    const section = document.getElementById(`section-${first.section}`);
+    section?.scrollIntoView({ block: "start", behavior: "smooth" });
+    const fields = section ? [...section.querySelectorAll<HTMLInputElement>("input:not([type=hidden]), select, textarea")] : [];
+    (fields.find((field) => !field.value.trim()) ?? fields[0])?.focus({ preventScroll: true });
+  }
 
   function refreshLive() {
     if (formRef.current) setLive(readRecordFormValues(new FormData(formRef.current)));
@@ -430,10 +455,14 @@ export function SpecimenRecordForm({
               type="submit"
               name="intent"
               value="catalog"
-              disabled={!ready || pending}
+              disabled={pending}
               aria-describedby="catalog-button-hint"
-              onClick={() => setIntent("catalog")}
-              className="w-full rounded-lg bg-forest-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-forest-800 disabled:cursor-not-allowed disabled:bg-zinc-300 disabled:text-zinc-600"
+              onClick={catalogOrGuide}
+              className={`w-full rounded-lg px-4 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 ${
+                ready
+                  ? "bg-forest-700 text-white hover:bg-forest-800"
+                  : "border border-forest-700 bg-forest-50 text-forest-900 hover:bg-forest-100"
+              }`}
             >
               {pending && intent === "catalog" ? "Saving and cataloging…" : "Save and catalog"}
             </button>
@@ -443,7 +472,7 @@ export function SpecimenRecordForm({
               value="draft"
               disabled={pending}
               onClick={() => setIntent("draft")}
-              className="w-full rounded-lg border border-black/15 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-800 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-lg border border-zinc-400 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-900 hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {pending && intent === "draft" ? "Saving draft…" : "Save as draft"}
             </button>
@@ -451,8 +480,13 @@ export function SpecimenRecordForm({
           <p id="catalog-button-hint" className="text-xs text-zinc-500">
             {ready
               ? "Everything required is filled in. Cataloging can be reopened later if something needs fixing."
-              : "Save as draft keeps what you have as Uncataloged. Save and catalog turns on once the checklist is complete."}
+              : "Save as draft keeps what you have as Uncataloged. Save and catalog shows what is still missing."}
           </p>
+          {catalogGuide && !ready && (
+            <p role="status" className="rounded-lg bg-amber-50 px-3 py-2 text-xs font-medium text-amber-950">
+              {catalogGuide}
+            </p>
+          )}
           <Link href={mode === "complete" && specimenId ? `/specimens/${specimenId}` : "/specimens"} className="block pt-1 text-center text-xs font-semibold text-zinc-600 hover:underline">
             Cancel
           </Link>
@@ -482,6 +516,7 @@ export function SpecimenRecordForm({
         <div className="mt-2 h-1 overflow-hidden rounded-full bg-zinc-100" aria-hidden>
           <div className="h-full rounded-full bg-forest-700 transition-[width]" style={{ width: `${(done / checks.length) * 100}%` }} />
         </div>
+        {catalogGuide && !ready && <p className="mt-2 text-xs font-medium text-amber-950">{catalogGuide}</p>}
         <div className="mt-3 grid grid-cols-2 gap-2">
           <button
             type="submit"
@@ -489,7 +524,7 @@ export function SpecimenRecordForm({
             value="draft"
             disabled={pending}
             onClick={() => setIntent("draft")}
-            className="rounded-lg border border-black/15 bg-white px-3 py-2.5 text-sm font-semibold text-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-lg border border-zinc-400 bg-white px-3 py-2.5 text-sm font-semibold text-zinc-900 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {pending && intent === "draft" ? "Saving…" : "Save as draft"}
           </button>
@@ -497,10 +532,12 @@ export function SpecimenRecordForm({
             type="submit"
             name="intent"
             value="catalog"
-            disabled={!ready || pending}
+            disabled={pending}
             aria-describedby="catalog-button-hint"
-            onClick={() => setIntent("catalog")}
-            className="rounded-lg bg-forest-700 px-3 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-zinc-300 disabled:text-zinc-600"
+            onClick={catalogOrGuide}
+            className={`rounded-lg px-3 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 ${
+              ready ? "bg-forest-700 text-white" : "border border-forest-700 bg-forest-50 text-forest-900"
+            }`}
           >
             {pending && intent === "catalog" ? "Cataloging…" : "Save and catalog"}
           </button>

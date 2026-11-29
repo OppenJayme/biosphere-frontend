@@ -202,7 +202,7 @@ function ReviewGroup({ group }: { group: DuplicateReviewGroup }) {
                       <div className="flex flex-wrap gap-1.5 text-xs font-semibold">
                         <Link
                           href={`/specimens/${record.specimenId}`}
-                          className="rounded-lg border border-black/15 px-2.5 py-1.5 text-zinc-700 hover:bg-zinc-50"
+                          className="rounded-lg border border-zinc-400 px-2.5 py-1.5 text-zinc-900 hover:bg-zinc-100"
                           aria-label={`Open ${label}`}
                         >
                           Open
@@ -211,14 +211,14 @@ function ReviewGroup({ group }: { group: DuplicateReviewGroup }) {
                             details page's dialog routes (this URL looks like /specimens/[id]) and 404s. */}
                         <a
                           href={edit.details}
-                          className="rounded-lg border border-forest-700 px-2.5 py-1.5 text-forest-800 hover:bg-forest-50"
+                          className="rounded-lg border border-forest-700 bg-forest-700 px-2.5 py-1.5 text-white hover:bg-forest-800"
                           aria-label={`Edit ${label}`}
                         >
                           Edit
                         </a>
                         <a
                           href={edit.provenance}
-                          className="rounded-lg border border-forest-700 px-2.5 py-1.5 text-forest-800 hover:bg-forest-50"
+                          className="rounded-lg border border-forest-700 bg-forest-700 px-2.5 py-1.5 text-white hover:bg-forest-800"
                           aria-label={`Edit provenance of ${label}`}
                         >
                           Edit provenance

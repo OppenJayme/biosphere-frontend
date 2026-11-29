@@ -26,6 +26,12 @@ import { labelFor } from "../audit/label-key";
 
 
 const RECENT_ACTIVITY_LIMIT = 6;
+/**
+ * Sign-ins (the auth module) crowded collection work out of the dashboard feed, so a wider page is
+ * read and they are dropped here. They stay in the Audit Log.
+ */
+const RECENT_ACTIVITY_SCAN = 50;
+const QUIET_ACTIVITY_MODULES = new Set(["auth"]);
 const STORAGE_HEALTH_LIMIT = 6;
 
 /** Counts and short lists computed by the backend, so no full lists are downloaded. */
@@ -39,7 +45,7 @@ export async function getDashboardSummary(): Promise<DashboardSummary> {
 export async function getDashboardData(): Promise<DashboardData> {
   const [summaryResult, auditResult, storageUnitsResult] = await Promise.allSettled([
     getDashboardSummary(),
-    listAuditLogs({ page: 1, limit: RECENT_ACTIVITY_LIMIT }),
+    listAuditLogs({ page: 1, limit: RECENT_ACTIVITY_SCAN }),
     listStorageLocations(),
   ]);
 
@@ -54,9 +60,11 @@ export async function getDashboardData(): Promise<DashboardData> {
   }
 
   const summary = summaryResult.status === "fulfilled" ? summaryResult.value : null;
+  const activityEntries =
+    auditResult.status === "fulfilled" ? collectionActivity(auditResult.value.items) : [];
   // Names for the records in recent activity; a failed lookup only drops the names.
   const activityLabels =
-    auditResult.status === "fulfilled" ? await resolveAuditRecordLabels(auditResult.value.items).catch(() => ({})) : {};
+    auditResult.status === "fulfilled" ? await resolveAuditRecordLabels(activityEntries).catch(() => ({})) : {};
   const fromSummary = <T>(build: (data: DashboardSummary) => T): SectionResult<T> =>
     summary ? { status: "ok", data: build(summary) } : { status: "error" };
 
@@ -73,7 +81,7 @@ export async function getDashboardData(): Promise<DashboardData> {
         : { status: "error" },
     recentActivity:
       auditResult.status === "fulfilled"
-        ? { status: "ok", data: buildRecentActivity(auditResult.value.items, activityLabels) }
+        ? { status: "ok", data: buildRecentActivity(activityEntries, activityLabels) }
         : { status: "error" },
     qrReadiness: fromSummary((data) => data.exhibits),
   };
@@ -91,6 +99,11 @@ function buildStorageOverview(items: StorageUnit[]): StorageOverviewItem[] {
     }))
     .sort((a, b) => a.location.localeCompare(b.location, undefined, { sensitivity: "base" }))
     .slice(0, STORAGE_HEALTH_LIMIT);
+}
+
+/** The newest entries that are collection work, not sign-ins. */
+export function collectionActivity(items: AuditLogEntry[]) {
+  return items.filter((item) => !QUIET_ACTIVITY_MODULES.has(item.module.toLowerCase())).slice(0, RECENT_ACTIVITY_LIMIT);
 }
 
 function buildRecentActivity(items: AuditLogEntry[], labels: Record<string, string>): ActivityItem[] {

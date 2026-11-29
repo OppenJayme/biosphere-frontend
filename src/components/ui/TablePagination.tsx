@@ -13,11 +13,11 @@ import { PageSizeSelect } from "./PageSizeSelect";
 export const TABLE_PAGE_SIZES = [10, 25, 50] as const;
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-forest-700";
-const ARROW = `flex h-7 w-7 items-center justify-center rounded-md text-zinc-600 hover:bg-sage-100 ${FOCUS}`;
-const ARROW_DISABLED = "flex h-7 w-7 items-center justify-center text-zinc-300";
+const ARROW = `flex h-7 w-7 items-center justify-center rounded-md border border-zinc-300 text-zinc-800 hover:bg-sage-100 ${FOCUS}`;
+const ARROW_DISABLED = "flex h-7 w-7 items-center justify-center text-zinc-400";
 const NUMBER = `flex h-7 min-w-7 items-center justify-center rounded-md px-1 font-medium ${FOCUS}`;
 const NUMBER_CURRENT = "border border-forest-700 text-forest-700";
-const NUMBER_OTHER = "text-zinc-600 hover:bg-sage-100";
+const NUMBER_OTHER = "text-zinc-800 hover:bg-sage-100";
 
 /** Lists kept in the URL navigate with links; lists held in browser state use callbacks. */
 type PageControl =

@@ -138,7 +138,8 @@ export default async function PublicWebsitePage({ searchParams }: PublicWebsiteP
   const noticeKey = firstValue(params.notice) ?? "";
   const notice = noticeKey in NOTICES ? NOTICES[noticeKey] : undefined;
   const emailNotice = notice !== undefined ? EMAIL_NOTICES[firstValue(params.email) ?? ""] : undefined;
-  const filtered = hasListFilters(query);
+  // The default Pending status still narrows the request, though it is not a filter the curator set.
+  const filtered = hasListFilters(query) || Boolean(query.status);
   // Status is typed per tab, so each list call adds its own.
   const listFilters = {
     search: query.search || undefined,

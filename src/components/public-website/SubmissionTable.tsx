@@ -41,8 +41,11 @@ export function SubmissionTable({
   selectedId,
   hrefFor,
   onSelectedRowActivate,
+  compact = false,
 }: {
   rows: SubmissionRows;
+  /** Received and the sender only, for a list narrowed beside the open record. */
+  compact?: boolean;
   selectedId: string | null;
   hrefFor: (id: string) => string;
   /** The selection won't change for the row already selected, so the caller responds here instead. */
@@ -83,15 +86,19 @@ export function SubmissionTable({
 
   if (rows.kind === "inquiry") {
     return (
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] text-left text-sm">
+      <div className="@container overflow-x-auto">
+        <table className="w-full min-w-[20rem] text-left text-sm">
           <thead>
             <tr className="border-b border-black/10 text-xs text-zinc-500">
               <th className={`${headerClasses} pl-3`}>Received</th>
               <th className={headerClasses}>From</th>
-              <th className={headerClasses}>Topic</th>
-              <th className={headerClasses}>Message</th>
-              <th className="py-2 font-medium">Status</th>
+              {!compact && (
+                <>
+                  <th className={`${headerClasses} hidden @lg:table-cell`}>Topic</th>
+                  <th className={`${headerClasses} hidden @5xl:table-cell`}>Message</th>
+                  <th className="py-2 font-medium">Status</th>
+                </>
+              )}
             </tr>
           </thead>
           <tbody className="divide-y divide-black/5">
@@ -101,16 +108,22 @@ export function SubmissionTable({
                 <td className="py-3 pr-3">
                   <div className="min-w-0">
                     {nameLink(inquiry.id, inquiry.name)}
-                    <p className="truncate text-xs text-zinc-500">{inquiry.organization ?? inquiry.email}</p>
+                    <p className="line-clamp-2 text-xs text-zinc-500 wrap-anywhere">{inquiry.organization ?? inquiry.email}</p>
+                    {/* A narrow list (beside the open record) drops the Topic column and shows it here. */}
+                    <p className="text-xs text-zinc-700 @lg:hidden">{inquiryTypeLabel(inquiry.inquiryType)}</p>
                   </div>
                 </td>
-                <td className="whitespace-nowrap py-3 pr-3 text-zinc-700">{inquiryTypeLabel(inquiry.inquiryType)}</td>
-                <td className="py-3 pr-3 text-zinc-600">
+                {!compact && (
+                  <>
+                <td className="hidden py-3 pr-3 text-zinc-700 @lg:table-cell">{inquiryTypeLabel(inquiry.inquiryType)}</td>
+                <td className="hidden py-3 pr-3 text-zinc-600 @5xl:table-cell">
                   <p className="line-clamp-2 max-w-[22rem] break-words">{inquiry.message}</p>
                 </td>
-                <td className="py-3">
+                <td className="py-3 @max-xl:*:whitespace-normal @max-xl:*:rounded-lg">
                   <InquiryStatusBadge status={inquiry.status} />
                 </td>
+                  </>
+                )}
               </tr>
             ))}
           </tbody>
@@ -120,15 +133,19 @@ export function SubmissionTable({
   }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] text-left text-sm">
+    <div className="@container overflow-x-auto">
+      <table className="w-full min-w-[20rem] text-left text-sm">
         <thead>
           <tr className="border-b border-black/10 text-xs text-zinc-500">
             <th className={`${headerClasses} pl-3`}>Received</th>
             <th className={headerClasses}>Contact</th>
-            <th className={headerClasses}>Schedule</th>
-            <th className={`${headerClasses} text-right`}>Visitors</th>
-            <th className="py-2 font-medium">Status</th>
+            {!compact && (
+              <>
+                <th className={headerClasses}>Schedule</th>
+                <th className={`${headerClasses} hidden text-right @xl:table-cell`}>Visitors</th>
+                <th className="py-2 font-medium">Status</th>
+              </>
+            )}
           </tr>
         </thead>
         <tbody className="divide-y divide-black/5">
@@ -140,9 +157,11 @@ export function SubmissionTable({
                 <td className="py-3 pr-3">
                   <div className="min-w-0">
                     {nameLink(request.id, request.name)}
-                    <p className="truncate text-xs text-zinc-500">{request.organization}</p>
+                    <p className="line-clamp-2 text-xs text-zinc-500 wrap-anywhere">{request.organization}</p>
                   </div>
                 </td>
+                {!compact && (
+                  <>
                 <td className="whitespace-nowrap py-3 pr-3 text-xs text-zinc-700">
                   {schedule ? (
                     <>
@@ -157,10 +176,12 @@ export function SubmissionTable({
                     <span className="text-zinc-400">No schedule given</span>
                   )}
                 </td>
-                <td className="py-3 pr-3 text-right tabular-nums text-zinc-700">{request.visitorCount}</td>
-                <td className="py-3">
+                <td className="hidden py-3 pr-3 text-right tabular-nums text-zinc-700 @xl:table-cell">{request.visitorCount}</td>
+                <td className="py-3 @max-xl:*:whitespace-normal @max-xl:*:rounded-lg">
                   <VisitStatusBadge status={request.status} />
                 </td>
+                  </>
+                )}
               </tr>
             );
           })}

@@ -47,7 +47,7 @@ export function WorkspaceError({
       <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-center">
         <Link
           href={homeHref}
-          className="rounded-lg border border-forest-700 bg-white px-4 py-2.5 text-sm font-semibold text-forest-800 hover:bg-forest-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700"
+          className="rounded-lg border border-forest-700 bg-forest-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-forest-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700"
         >
           {homeLabel}
         </Link>

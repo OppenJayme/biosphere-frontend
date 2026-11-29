@@ -242,7 +242,7 @@ function ArSelectionForm({
           type="button"
           disabled={pending}
           onClick={onDone}
-          className="flex-1 rounded-lg border border-black/15 bg-white px-3 py-2 font-semibold text-zinc-700"
+          className="flex-1 rounded-lg border border-zinc-400 bg-white px-3 py-2 font-semibold text-zinc-900"
         >
           Cancel
         </button>
@@ -364,7 +364,7 @@ function ReplaceUrlForm({
           type="button"
           disabled={pending}
           onClick={onDone}
-          className="flex-1 rounded-lg border border-black/15 bg-white px-3 py-2 font-semibold text-zinc-700"
+          className="flex-1 rounded-lg border border-zinc-400 bg-white px-3 py-2 font-semibold text-zinc-900"
         >
           Cancel
         </button>
@@ -376,7 +376,7 @@ function ReplaceUrlForm({
 // whitespace-nowrap and tighter padding keep "QR & Label" and "More actions" on one line in the
 // 340px panel at the curator's larger base text size.
 const secondaryButton =
-  "flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-black/15 px-2.5 py-2.5 text-sm font-semibold text-zinc-700 hover:bg-sage-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700 disabled:cursor-not-allowed disabled:text-zinc-400 disabled:hover:bg-transparent";
+  "flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-zinc-400 px-2.5 py-2.5 text-sm font-semibold text-zinc-900 hover:bg-sage-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700 disabled:cursor-not-allowed disabled:text-zinc-400 disabled:hover:bg-transparent";
 
 /** Every state-changing action in this panel is confirmed in the shared dialog first. */
 type PanelConfirm = "publish" | "unpublish" | "disable" | "archive" | "withdraw-ar" | "ar-on" | "ar-off";
@@ -698,7 +698,7 @@ export function ExhibitDetailPanel({
           <Link
             href={`/exhibits/${exhibit.publicSlug}`}
             target="_blank"
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-forest-700 px-4 py-2.5 text-sm font-semibold text-forest-700 hover:bg-forest-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700"
+            className="flex w-full items-center justify-center gap-2 rounded-lg border border-forest-700 bg-forest-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-forest-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700"
           >
             <ExternalLinkIcon className="h-4 w-4" />
             Preview Public Page

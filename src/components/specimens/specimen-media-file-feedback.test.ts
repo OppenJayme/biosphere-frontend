@@ -44,7 +44,7 @@ describe("Cataloging native file feedback", () => {
       // Each opens the shared confirmation dialog, whose Confirm button submits the form.
       expect(button).toContain('aria-haspopup="dialog"');
       expect(button).toContain("data-confirm-submit");
-      expect(button).toContain("enabled:hover:bg-forest-100");
+      expect(button).toContain("enabled:hover:bg-forest-800");
       expect(button).toContain("focus-visible:outline-2");
       expect(button).toContain("disabled:cursor-not-allowed");
       expect(button).not.toContain("hover:bg-forest-50");
