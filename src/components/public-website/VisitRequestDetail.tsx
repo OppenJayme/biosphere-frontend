@@ -299,7 +299,7 @@ export function VisitRequestDetail({
           {request.sourceInquiryId && (
             <Link
               href={publicWebsiteHref({ tab: "inquiries" }, { selected: request.sourceInquiryId })}
-              className="flex items-center justify-between rounded-lg border border-black/10 px-3 py-2 text-xs font-semibold text-zinc-700 hover:bg-sage-50"
+              className="flex items-center justify-between rounded-lg border border-zinc-400 px-3 py-2 text-xs font-semibold text-zinc-900 hover:bg-sage-50"
             >
               Open the inquiry this request came from
               <ArrowRightIcon className="h-3.5 w-3.5" />

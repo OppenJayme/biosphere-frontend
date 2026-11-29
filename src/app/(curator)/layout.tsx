@@ -91,7 +91,7 @@ function AccountVerificationError() {
               detail="You will need to sign in again to continue."
               confirmLabel="Sign out"
               pendingLabel="Signing out…"
-              className="w-full rounded-lg border border-black/15 px-4 py-2 text-sm font-semibold text-zinc-700 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 focus-visible:ring-offset-2"
+              className="w-full rounded-lg border border-zinc-400 px-4 py-2 text-sm font-semibold text-zinc-900 hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 focus-visible:ring-offset-2"
             />
           </form>
           {/* A plain link forces a fresh server render, which re-runs the verification. */}

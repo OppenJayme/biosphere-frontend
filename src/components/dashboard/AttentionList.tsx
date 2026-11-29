@@ -22,7 +22,7 @@ export function AttentionList({ items }: { items: AttentionItem[] }) {
           <p className="text-sm text-zinc-800">{item.text}</p>
           <Link
             href={item.href}
-            className="shrink-0 rounded-lg border border-forest-700 px-3 py-1.5 text-sm font-semibold text-forest-800 hover:bg-forest-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700"
+            className="shrink-0 rounded-lg border border-forest-700 bg-forest-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-forest-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700"
           >
             {item.action}
           </Link>

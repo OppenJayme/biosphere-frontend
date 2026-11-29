@@ -50,7 +50,7 @@ const WEEKDAYS = [
 ];
 
 const navButtonClasses =
-  "inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-black/10 px-2.5 text-xs font-semibold text-zinc-700 hover:bg-sage-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700";
+  "inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-zinc-400 px-2.5 text-xs font-semibold text-zinc-900 hover:bg-sage-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700";
 
 /** Ordinary clicks stay in the page so the grid can show it is loading; modified clicks open a tab. */
 function isPlainClick(event: MouseEvent) {
