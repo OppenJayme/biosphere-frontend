@@ -185,7 +185,7 @@ export function SpecimenTaxonomyForm({
       <div className="flex flex-wrap justify-end gap-3">
         <Link
           href={`/specimens/${specimenId}`}
-          className="rounded-lg border border-black/15 px-4 py-2.5 text-sm font-semibold text-zinc-700 hover:bg-zinc-50"
+          className="rounded-lg border border-zinc-400 px-4 py-2.5 text-sm font-semibold text-zinc-900 hover:bg-zinc-100"
         >
           Cancel
         </Link>

@@ -113,7 +113,7 @@ export default async function SpecimenLotsPage({ params, searchParams }: Specime
         {specimen.status !== "ARCHIVED" && (
           <Link
             href={`${basePath}/new`}
-            className="rounded-lg border border-forest-700 px-3 py-2 text-xs font-semibold text-forest-800 hover:bg-forest-50"
+            className="rounded-lg border border-forest-700 bg-forest-700 px-3 py-2 text-xs font-semibold text-white hover:bg-forest-800"
           >
             Add lot
           </Link>

@@ -103,7 +103,7 @@ function CollectionRenameForm({ collection }: { collection: MuseumCollection }) 
         confirmLabel="Rename"
         pending={pending}
         pendingLabel="Renaming collection…"
-        className="rounded-lg border border-forest-700 px-3 py-2.5 text-xs font-semibold text-forest-800 hover:bg-forest-50 disabled:cursor-not-allowed disabled:opacity-60"
+        className="rounded-lg border border-forest-700 bg-forest-700 px-3 py-2.5 text-xs font-semibold text-white hover:bg-forest-800 disabled:cursor-not-allowed disabled:opacity-60"
       />
     </form>
   );
@@ -192,22 +192,22 @@ export function CollectionManager({
             {hasPrevious ? (
               <Link
                 href={collectionListHref(query, page.page - 1)}
-                className="rounded-lg border border-black/15 px-3 py-2 font-semibold text-zinc-700 hover:bg-zinc-50"
+                className="rounded-lg border border-zinc-400 px-3 py-2 font-semibold text-zinc-900 hover:bg-zinc-100"
               >
                 Previous
               </Link>
             ) : (
-              <span className="rounded-lg border border-black/10 px-3 py-2 text-zinc-400">Previous</span>
+              <span className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-500">Previous</span>
             )}
             {hasNext ? (
               <Link
                 href={collectionListHref(query, page.page + 1)}
-                className="rounded-lg border border-black/15 px-3 py-2 font-semibold text-zinc-700 hover:bg-zinc-50"
+                className="rounded-lg border border-zinc-400 px-3 py-2 font-semibold text-zinc-900 hover:bg-zinc-100"
               >
                 Next
               </Link>
             ) : (
-              <span className="rounded-lg border border-black/10 px-3 py-2 text-zinc-400">Next</span>
+              <span className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-500">Next</span>
             )}
           </div>
         </div>

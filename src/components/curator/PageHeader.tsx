@@ -5,7 +5,7 @@ import { InfoTip } from "@/components/ui/InfoTip";
 export const PAGE_ACTION_PRIMARY =
   "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-forest-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-forest-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700";
 export const PAGE_ACTION_SECONDARY =
-  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-forest-700 bg-white px-4 py-2.5 text-sm font-semibold text-forest-800 hover:bg-forest-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700";
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-forest-700 bg-forest-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-forest-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700";
 
 /** Title, one-line description and page-level actions, laid out the same on every curator page. */
 export function PageHeader({

@@ -443,7 +443,7 @@ export function SpecimenRecordForm({
               value="draft"
               disabled={pending}
               onClick={() => setIntent("draft")}
-              className="w-full rounded-lg border border-black/15 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-800 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-lg border border-zinc-400 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-900 hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {pending && intent === "draft" ? "Saving draft…" : "Save as draft"}
             </button>
@@ -489,7 +489,7 @@ export function SpecimenRecordForm({
             value="draft"
             disabled={pending}
             onClick={() => setIntent("draft")}
-            className="rounded-lg border border-black/15 bg-white px-3 py-2.5 text-sm font-semibold text-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-lg border border-zinc-400 bg-white px-3 py-2.5 text-sm font-semibold text-zinc-900 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {pending && intent === "draft" ? "Saving…" : "Save as draft"}
           </button>
