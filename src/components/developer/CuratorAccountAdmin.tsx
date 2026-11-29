@@ -39,7 +39,7 @@ const primaryButtonClasses =
   "rounded-lg bg-forest-700 px-4 py-2 text-sm font-semibold text-white hover:bg-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60";
 
 const secondaryButtonClasses =
-  "rounded-lg border border-black/15 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-sage-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 disabled:cursor-not-allowed disabled:opacity-60";
+  "rounded-lg border border-forest-700 bg-forest-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 disabled:cursor-not-allowed disabled:opacity-60";
 
 const CURATOR_PAGE_SIZES = [5, 10, 25] as const;
 
@@ -237,7 +237,7 @@ function CuratorStatusForm({ curator }: { curator: CuratorAccount }) {
         pendingLabel="Updating account…"
         className={
           deactivating
-            ? "rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+            ? "rounded-lg border border-red-700 bg-red-50 px-4 py-2 text-sm font-semibold text-red-800 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
             : primaryButtonClasses
         }
       />
@@ -262,7 +262,7 @@ function CuratorStatusControl({
       onOpenChange={onOpenChange}
       className={
         deactivating
-          ? "rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+          ? "rounded-lg border border-red-700 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-800 hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
           : secondaryButtonClasses
       }
     >
