@@ -1,8 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ChevronUpIcon } from "@/components/icons";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  ChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ChevronUpIcon,
+  CollapseIcon,
+  ExpandIcon,
+} from "@/components/icons";
 import type { Inquiry } from "@/features/inquiries/types";
 import type { MailboxSyncStatus } from "@/features/mailbox-sync/types";
 import { useOptionalNotificationFeed } from "@/features/notifications/notification-feed";
@@ -27,6 +34,25 @@ export type SubmissionSelection =
     };
 
 const PAGE_SIZES = [10, 25, 50];
+
+/** Remembers on this device whether the curator collapsed the list beside the record. */
+const COMPACT_LIST_KEY = "biosphere.visitorList.compact";
+const SIDE_BY_SIDE_QUERY = "(min-width: 1280px)";
+
+function subscribeToWidth(onChange: () => void) {
+  const query = window.matchMedia(SIDE_BY_SIDE_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+/** True when the list and the record sit side by side (xl and up). */
+function useWideScreen() {
+  return useSyncExternalStore(
+    subscribeToWidth,
+    () => window.matchMedia(SIDE_BY_SIDE_QUERY).matches,
+    () => false,
+  );
+}
 
 function EmptyDetail({ message }: { message: string }) {
   return (
@@ -92,9 +118,36 @@ export function PublicWebsiteWorkspace({
   const managementTitle = query.tab === "inquiries" ? "General Inquiry Management" : "Visit Request Management";
   const filtered = hasListFilters(query);
 
-  // The management section sits below the table, so bring it into view when a row is picked,
-  // including the one already selected. The first load and saves within a record keep the
-  // curator where they are.
+  // Wide screens show the list and the selected record side by side (curator feedback, 2026-11-29:
+  // other tabs keep the selection beside the list). The calendar needs the full width, and narrower
+  // screens stack, so there the record is brought into view when a row is picked, including the
+  // one already selected. The first load and saves within a record keep the curator where they are.
+  const sideBySide = !calendarQuery;
+
+  // With the sidebar expanded the record gets cramped, so the list can collapse to Received and From
+  // (curator feedback, 2026-11-29). It only applies beside the record; stacked, the list keeps its
+  // columns.
+  const wideScreen = useWideScreen();
+  const [compactPreference, setCompactPreference] = useState(false);
+  useEffect(() => {
+    try {
+      // Read after mount so the server render and the first client render match.
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync from device storage
+      setCompactPreference(window.localStorage.getItem(COMPACT_LIST_KEY) === "true");
+    } catch {
+      // Storage can be blocked; the list then starts expanded.
+    }
+  }, []);
+  const compactList = sideBySide && wideScreen && compactPreference;
+  function toggleCompactList() {
+    const next = !compactPreference;
+    setCompactPreference(next);
+    try {
+      window.localStorage.setItem(COMPACT_LIST_KEY, String(next));
+    } catch {
+      // Not remembered, but the toggle still works for this visit.
+    }
+  }
   const managementRef = useRef<HTMLElement>(null);
   const selectedId = selection?.record.id;
   const selectedKind = selection?.kind ?? null;
@@ -123,8 +176,10 @@ export function PublicWebsiteWorkspace({
 
   const previousSelectedId = useRef(selectedId);
   const showManagement = useCallback(() => {
+    // Beside the list (xl and up) the record is already in view.
+    if (sideBySide && window.matchMedia("(min-width: 1280px)").matches) return;
     managementRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
-  }, []);
+  }, [sideBySide]);
   useEffect(() => {
     if (selectedId && selectedId !== previousSelectedId.current) showManagement();
     previousSelectedId.current = selectedId;
@@ -134,7 +189,17 @@ export function PublicWebsiteWorkspace({
     <div className="space-y-4">
       <PublicWebsiteToolbar query={query} statusCounts={statusCounts} />
 
-      <div className="space-y-6">
+      <div
+        className={
+          sideBySide
+            ? `grid grid-cols-1 items-start gap-6 xl:gap-4 ${
+                compactList
+                  ? "xl:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]"
+                  : "xl:grid-cols-2 2xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+              }`
+            : "space-y-6"
+        }
+      >
         <section
           id="submission-list"
           aria-label={calendarQuery ? "Visit calendar" : `${recordLabel} list`}
@@ -159,17 +224,35 @@ export function PublicWebsiteWorkspace({
               </Link>
             </div>
           ) : pageRows && total > 0 ? (
-            <SubmissionTable
-              rows={pageRows}
-              selectedId={selection?.record.id ?? null}
-              hrefFor={hrefFor}
-              onSelectedRowActivate={showManagement}
-            />
+            <>
+              {sideBySide && wideScreen && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={toggleCompactList}
+                    aria-pressed={compactList}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-400 px-2.5 py-1 text-xs font-semibold text-zinc-900 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700"
+                  >
+                    {compactList ? <ExpandIcon className="h-3.5 w-3.5" /> : <CollapseIcon className="h-3.5 w-3.5" />}
+                    {compactList ? "Expand all" : "Collapse all"}
+                  </button>
+                </div>
+              )}
+              <SubmissionTable
+                rows={pageRows}
+                selectedId={selection?.record.id ?? null}
+                hrefFor={hrefFor}
+                onSelectedRowActivate={showManagement}
+                compact={compactList}
+              />
+            </>
           ) : (
             <p className="py-10 text-center text-sm text-zinc-500">
               {filtered
                 ? `No ${recordLabel} match these filters.`
-                : `No ${recordLabel} yet. New submissions from the public website appear here.`}
+                : query.status === "PENDING"
+                  ? `No pending ${recordLabel}. Choose All to see earlier ones.`
+                  : `No ${recordLabel} yet. New submissions from the public website appear here.`}
             </p>
           )}
 
@@ -229,7 +312,9 @@ export function PublicWebsiteWorkspace({
         <section
           ref={managementRef}
           aria-labelledby="submission-management-heading"
-          className="min-w-0 scroll-mt-20 space-y-3"
+          className={`@container min-w-0 scroll-mt-20 space-y-3 ${
+            sideBySide ? "xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto xl:pr-1" : ""
+          }`}
         >
           <div className="flex items-center justify-between gap-3">
             <h2 id="submission-management-heading" className="text-lg font-semibold text-zinc-900">
@@ -237,7 +322,7 @@ export function PublicWebsiteWorkspace({
             </h2>
             <a
               href="#submission-list"
-              className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-forest-800 hover:bg-forest-100 focus-visible:outline-2 focus-visible:outline-forest-700"
+              className={`${sideBySide ? "xl:hidden " : ""}inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-forest-800 hover:bg-forest-100 focus-visible:outline-2 focus-visible:outline-forest-700`}
             >
               <ChevronUpIcon className="h-3.5 w-3.5" />
               Back to list

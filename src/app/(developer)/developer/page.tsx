@@ -41,7 +41,7 @@ export default async function DeveloperPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-serif text-2xl font-semibold text-forest-800">Developer interface</h1>
-          <p className="mt-1 max-w-3xl text-sm text-zinc-600">
+          <p className="mt-1 max-w-3xl text-sm text-zinc-800">
             Restricted technical functions only: provisioning curator accounts, formally authorized access changes,
             and deploying approved AR assets. Every action here is recorded in the protected audit log.
           </p>

@@ -1,13 +1,15 @@
 import Link from "next/link";
-import { PlusIcon, PencilIcon, ChartBarIcon, GridIcon, MailIcon, RefreshIcon } from "@/components/icons";
+import { PlusIcon, ChartBarIcon, GridIcon, MailIcon, RefreshIcon, UploadIcon } from "@/components/icons";
 import { NAV_ACCENTS } from "@/components/curator/nav-accents";
 
 // REQ-4.3-04: add a specimen, review requests, open reports, and review
 // offline drafts awaiting synchronization.
-// Each action takes the colour of the sidebar item it leads to.
+// Each action takes the colour of the sidebar item it leads to. Work already listed under "Needs your
+// attention" (continuing the cataloging queue) is not repeated here.
 const ACTIONS = [
   { label: "Add new specimen", icon: PlusIcon, href: "/specimens/new", accent: NAV_ACCENTS.specimens },
-  { label: "Review requests", icon: MailIcon, href: "/public-website?status=PENDING", accent: NAV_ACCENTS.inquiries },
+  { label: "Import from Excel", icon: UploadIcon, href: "/specimens/import", accent: NAV_ACCENTS.specimens },
+  { label: "Review requests", icon: MailIcon, href: "/public-website", accent: NAV_ACCENTS.inquiries },
   { label: "Generate report", icon: ChartBarIcon, href: "/reports", accent: NAV_ACCENTS.reports },
   {
     label: "Review offline drafts",
@@ -15,7 +17,6 @@ const ACTIONS = [
     href: "/specimens#offline-records-heading",
     accent: NAV_ACCENTS.specimens,
   },
-  { label: "Continue cataloging", icon: PencilIcon, href: "/specimens?status=UNCATALOGED", accent: NAV_ACCENTS.cataloging },
   { label: "Create exhibit", icon: GridIcon, href: "/exhibits?create=1", accent: NAV_ACCENTS.exhibits },
 ] as const;
 

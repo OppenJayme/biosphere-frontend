@@ -48,6 +48,11 @@ export type AuditLogListQuery = {
    * search box so an id is never shown on screen; the toolbar names the filter instead.
    */
   affectedRecordId: string;
+  /**
+   * Sign-ins (the auth module) are left out unless asked for (curator feedback, 2026-11-29): they
+   * outnumbered the collection changes curators come here for.
+   */
+  showSignIns: boolean;
   fromDate: string;
   toDate: string;
   page: number;

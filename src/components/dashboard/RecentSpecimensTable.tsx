@@ -7,8 +7,8 @@ const CATALOG_STATUS_STYLES: Record<SpecimenCatalogStatus, string> = {
 };
 
 const PUBLIC_STATUS_STYLES: Record<SpecimenPublicStatus, string> = {
-  Public: "bg-sky-100 text-sky-700",
-  Restricted: "bg-zinc-100 text-zinc-600",
+  Eligible: "bg-sky-100 text-sky-700",
+  "Not eligible": "bg-zinc-100 text-zinc-600",
 };
 
 function formatDate(iso: string) {
@@ -25,7 +25,7 @@ export function RecentSpecimensTable({ rows }: { rows: RecentSpecimenRow[] }) {
             <th className="py-2 pr-3 font-medium">Common Name</th>
             <th className="py-2 pr-3 font-medium">Condition</th>
             <th className="py-2 pr-3 font-medium">Catalog Status</th>
-            <th className="py-2 pr-3 font-medium">Public Status</th>
+            <th className="py-2 pr-3 font-medium">Public display</th>
             <th className="py-2 pr-0 font-medium">Last Updated</th>
           </tr>
         </thead>

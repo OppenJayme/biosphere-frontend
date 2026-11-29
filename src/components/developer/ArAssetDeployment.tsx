@@ -48,10 +48,10 @@ const primaryButtonClasses =
   "rounded-lg bg-forest-700 px-4 py-2 text-sm font-semibold text-white hover:bg-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60";
 
 const outlineButtonClasses =
-  "rounded-lg border border-forest-700 px-3 py-1.5 text-xs font-semibold text-forest-800 hover:bg-forest-50 disabled:cursor-not-allowed disabled:opacity-60";
+  "rounded-lg border border-forest-700 bg-forest-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-forest-800 disabled:cursor-not-allowed disabled:opacity-60";
 
 const dangerButtonClasses =
-  "rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60";
+  "rounded-lg border border-red-700 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-800 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60";
 
 // Two full rows of the five-column grid on wide screens.
 const EXHIBIT_PAGE_SIZE = 10;
@@ -637,7 +637,7 @@ function ExhibitTile({
           className={
             empty && exhibit.deployable
               ? "w-full rounded-lg bg-forest-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 focus-visible:ring-offset-2"
-              : "w-full rounded-lg border border-black/15 px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-sage-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700"
+              : "w-full rounded-lg border border-forest-700 bg-forest-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700"
           }
         >
           <ExhibitDetails exhibit={exhibit} />

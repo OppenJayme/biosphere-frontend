@@ -33,7 +33,10 @@ function loadError(reason: unknown, subject: string) {
   return `Check the backend connection and try again. No sample ${subject} are shown.`;
 }
 
-const LAST_DATE = new Intl.DateTimeFormat("en-PH", { dateStyle: "medium", timeZone: "Asia/Manila" });
+// Month and day only: the full date did not fit the stat card at laptop widths ("Nov 12, 20…").
+// The year moves to the note underneath.
+const LAST_DATE = new Intl.DateTimeFormat("en-PH", { month: "short", day: "numeric", timeZone: "Asia/Manila" });
+const LAST_YEAR = new Intl.DateTimeFormat("en-PH", { year: "numeric", timeZone: "Asia/Manila" });
 const LAST_TIME = new Intl.DateTimeFormat("en-PH", { timeStyle: "short", timeZone: "Asia/Manila" });
 
 function statCards(summary: ReportSummary | null) {
@@ -59,7 +62,9 @@ function statCards(summary: ReportSummary | null) {
     {
       label: "Last Generated",
       value: validLast ? LAST_DATE.format(validLast) : last ? formatReportTimestamp(last.generatedAt) : "None yet",
-      note: last ? `${validLast ? `${LAST_TIME.format(validLast)} · ` : ""}${REPORT_FORMAT_LABELS[last.format]}` : "—",
+      note: last
+        ? `${validLast ? `${LAST_YEAR.format(validLast)}, ${LAST_TIME.format(validLast)} · ` : ""}${REPORT_FORMAT_LABELS[last.format]}`
+        : "—",
       tone: "neutral",
       icon: "calendar",
     },

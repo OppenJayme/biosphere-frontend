@@ -83,8 +83,8 @@ export function buildStats(summary: DashboardSummary): DashboardStat[] {
       icon: "mail",
       href:
         submissions.pendingInquiries === 0 && submissions.pendingVisitRequests > 0
-          ? "/public-website?tab=visits&status=PENDING"
-          : "/public-website?status=PENDING",
+          ? "/public-website?tab=visits"
+          : "/public-website",
     },
     {
       key: "duplicates",
@@ -110,14 +110,14 @@ export function buildAttention(summary: DashboardSummary): AttentionItem[] {
       count: submissions.pendingInquiries,
       text: countLabel(submissions.pendingInquiries, "general inquiry is", "general inquiries are") + " waiting for a reply",
       action: "Review",
-      href: "/public-website?status=PENDING",
+      href: "/public-website",
     },
     {
       key: "visits",
       count: submissions.pendingVisitRequests,
       text: countLabel(submissions.pendingVisitRequests, "visit request needs", "visit requests need") + " a schedule decision",
       action: "Review",
-      href: "/public-website?tab=visits&status=PENDING",
+      href: "/public-website?tab=visits",
     },
     {
       key: "uncataloged",
@@ -201,7 +201,7 @@ export function toRecentRow(row: DashboardSpecimenRow): RecentSpecimenRow {
     storageLocation: row.storageLocation,
     condition: row.condition,
     catalogStatus: toCatalogStatusLabel(row.status),
-    publicStatus: row.publicDisplay ? "Public" : "Restricted",
+    publicStatus: row.publicDisplay ? "Eligible" : "Not eligible",
     lastUpdated: row.updatedAt,
   };
 }

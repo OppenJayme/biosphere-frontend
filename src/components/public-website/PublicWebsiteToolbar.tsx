@@ -10,6 +10,8 @@ import { INQUIRY_STATUS_LABELS } from "@/features/inquiries/workflow";
 import {
   PUBLIC_WEBSITE_PATH,
   SEARCH_MAX,
+  ALL_SUBMISSIONS_PARAM,
+  defaultSubmissionStatus,
   hasListFilters,
   listFilterKey,
   publicWebsiteHref,
@@ -211,7 +213,10 @@ export function PublicWebsiteToolbar({
         {query.tab === "visits" && <input type="hidden" name="tab" value="visits" />}
         {calendarView && <input type="hidden" name="view" value="calendar" />}
         {calendarView && query.month && <input type="hidden" name="month" value={query.month} />}
-        {query.status && <input type="hidden" name="status" value={query.status} />}
+        {/* Searching keeps the chosen status chip, including All. */}
+        {query.status !== defaultSubmissionStatus(query) && (
+          <input type="hidden" name="status" value={query.status || ALL_SUBMISSIONS_PARAM} />
+        )}
         <div className="relative order-1 min-w-64 flex-1">
           <label htmlFor="submission-search" className="sr-only">
               Search {query.tab === "inquiries" ? "inquiries" : "visit requests"}

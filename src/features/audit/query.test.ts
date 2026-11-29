@@ -3,6 +3,7 @@ import {
   auditDateBounds,
   auditLogDateRangeError,
   auditLogListHref,
+  hidesSignIns,
   parseAuditLogListQuery,
 } from "./query";
 
@@ -28,6 +29,7 @@ describe("audit-log query handling", () => {
       action: "LOGIN",
       affectedRecordType: "user_account",
       affectedRecordId: "5b59b17d-b6c0-4635-9353-973db9a8f6cc",
+      showSignIns: false,
       fromDate: "2026-09-01",
       toDate: "2026-09-24",
       page: 3,
@@ -76,5 +78,19 @@ describe("audit-log query handling", () => {
       from: "2026-09-01T00:00:00.000+08:00",
       to: "2026-09-24T23:59:59.999+08:00",
     });
+  });
+
+  // Curator feedback 2026-11-29: the log opens on collection changes, without every sign-in.
+  it("hides sign-ins by default, unless asked for or a module or record is chosen", () => {
+    const plain = parseAuditLogListQuery({});
+    expect(hidesSignIns(plain)).toBe(true);
+    const shown = parseAuditLogListQuery({ signIns: "show" });
+    expect(shown.showSignIns).toBe(true);
+    expect(hidesSignIns(shown)).toBe(false);
+    expect(auditLogListHref(shown)).toBe("/audit-logs?signIns=show");
+    expect(hidesSignIns(parseAuditLogListQuery({ module: "auth" }))).toBe(false);
+    expect(
+      hidesSignIns(parseAuditLogListQuery({ affectedRecordId: "5b59b17d-b6c0-4635-9353-973db9a8f6cc" })),
+    ).toBe(false);
   });
 });
