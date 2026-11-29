@@ -51,7 +51,7 @@ export default async function CuratorLayout({ children }: { children: ReactNode 
       lang="en"
       className={`${geistSans.variable} ${playfairDisplay.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-sage-50/60 font-sans text-zinc-900">
+      <body className="min-h-full bg-workspace font-sans text-zinc-900">
         <PwaRegistration />
         <InactivityGuard />
         {/* Fail closed: without a verified CURATOR role, render no curator navigation or pages. */}

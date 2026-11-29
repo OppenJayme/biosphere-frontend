@@ -275,11 +275,11 @@ export function LocationWorkspace({
       </aside>
 
       <main className="min-w-0 space-y-4" aria-busy={dataPending || undefined}>
-        <nav aria-label="Storage location path" className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-500">
+        <nav aria-label="Storage location path" className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-700">
           <MapPinIcon className="h-3.5 w-3.5 text-forest-700" aria-hidden="true" />
           {path.map((unit, index) => (
             <span key={unit.id} className="flex items-center gap-1.5">
-              {index > 0 && <span className="text-zinc-300">/</span>}
+              {index > 0 && <span className="text-zinc-500">/</span>}
               <button
                 type="button"
                 onClick={() => selectUnit(unit.id)}

@@ -32,7 +32,7 @@ export function PageHeader({
             </InfoTip>
           )}
         </h1>
-        {description && <p className="mt-1 max-w-3xl text-sm text-zinc-600">{description}</p>}
+        {description && <p className="mt-1 max-w-3xl text-sm text-zinc-800">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </header>
