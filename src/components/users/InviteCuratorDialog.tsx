@@ -13,6 +13,7 @@ import { requestInvitationAction } from "@/features/account-invitations/actions"
 import { emptyRequestValues, type InvitationRequestState } from "@/features/account-invitations/form";
 import { FULL_NAME_MAX_LENGTH } from "@/features/user-accounts/form";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { PAGE_ACTION_PRIMARY } from "@/components/curator/PageHeader";
 
 const inputClasses =
   "mt-1 w-full rounded-lg border border-black/15 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-forest-700 focus:outline-none focus:ring-1 focus:ring-forest-700 aria-[invalid=true]:border-red-400";
@@ -67,7 +68,7 @@ export function InviteCuratorDialog() {
         type="button"
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
-        className={primaryButtonClasses}
+        className={PAGE_ACTION_PRIMARY}
       >
         <PlusIcon className="h-4 w-4" />
         Invite curator
