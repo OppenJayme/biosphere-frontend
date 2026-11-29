@@ -19,7 +19,7 @@ import { getVisitCalendar } from "@/features/visit-requests/api";
 import { UPCOMING_VISIT_DAYS, addDays } from "@/features/visit-requests/calendar";
 import { verifySession } from "@/lib/session";
 import { ApiError } from "@/lib/api-client";
-import { PageHeader, PAGE_ACTION_PRIMARY } from "@/components/curator/PageHeader";
+import { PageHeader } from "@/components/curator/PageHeader";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -53,11 +53,6 @@ export default async function DashboardPage() {
       <PageHeader
         title="Dashboard"
         description="What needs your attention today, and how the collection is doing."
-        actions={
-          <Link href="/specimens/new" className={PAGE_ACTION_PRIMARY}>
-            Add specimen
-          </Link>
-        }
       />
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
