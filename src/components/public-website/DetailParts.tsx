@@ -554,12 +554,13 @@ export function messageCount(visitorMessage: VisitorMessage | null, entries: Com
   return (visitorMessage ? 1 : 0) + (entries ? emailThread(entries).length : 0);
 }
 
-const recordLinkClasses =
+export const recordLinkClasses =
   "inline-flex items-center gap-1.5 rounded-lg border border-forest-700/40 bg-forest-50 px-2.5 py-1 text-xs font-semibold text-forest-800 hover:bg-forest-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700";
 
 /**
  * "Messages (N)", "Notes (N)" and "History" in the record card. Messages jumps to its panel; notes
  * and history open in a dialog instead of lengthening the page (curator feedback, 2026-11-29).
+ * `children` adds more buttons of the same kind, e.g. a visit request's details.
  */
 export function RecordLinks({
   recordId,
@@ -568,6 +569,7 @@ export function RecordLinks({
   entries,
   currentAccountId,
   history,
+  children,
 }: {
   recordId: string;
   messagesId: string;
@@ -575,6 +577,7 @@ export function RecordLinks({
   entries: CommunicationEntry[] | null;
   currentAccountId: string | null;
   history: Omit<Parameters<typeof HistoryTimeline>[0], "entries" | "currentAccountId">;
+  children?: ReactNode;
 }) {
   const notes = noteCount(entries);
   return (
@@ -612,6 +615,7 @@ export function RecordLinks({
       >
         <HistoryTimeline {...history} entries={entries} currentAccountId={currentAccountId} />
       </ModalButton>
+      {children}
     </div>
   );
 }

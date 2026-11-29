@@ -110,7 +110,7 @@ export function SubmissionTable({
                 <td className="hidden py-3 pr-3 text-zinc-600 @2xl:table-cell">
                   <p className="line-clamp-2 max-w-[22rem] break-words">{inquiry.message}</p>
                 </td>
-                <td className="py-3">
+                <td className="py-3 @max-xl:*:whitespace-normal @max-xl:*:rounded-lg">
                   <InquiryStatusBadge status={inquiry.status} />
                 </td>
               </tr>
@@ -160,7 +160,7 @@ export function SubmissionTable({
                   )}
                 </td>
                 <td className="hidden py-3 pr-3 text-right tabular-nums text-zinc-700 @xl:table-cell">{request.visitorCount}</td>
-                <td className="py-3">
+                <td className="py-3 @max-xl:*:whitespace-normal @max-xl:*:rounded-lg">
                   <VisitStatusBadge status={request.status} />
                 </td>
               </tr>

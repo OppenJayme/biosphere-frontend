@@ -14,7 +14,6 @@ import {
   RefreshIcon,
   UsersIcon,
 } from "@/components/icons";
-import { Collapsible } from "@/components/ui/Collapsible";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { ModalButton } from "@/components/ui/ModalButton";
 import type { MailboxSyncStatus } from "@/features/mailbox-sync/types";
@@ -52,6 +51,7 @@ import {
   actionButtonClasses,
   actionButtonSecondaryClasses,
   managementColumnsClasses,
+  recordLinkClasses,
   messageCount,
   panelClasses,
   primaryButtonClasses,
@@ -267,7 +267,68 @@ export function VisitRequestDetail({
               statusLabels: VISIT_REQUEST_STATUS_LABELS,
               mailboxStatus,
             }}
-          />
+          >
+            <ModalButton
+              key={`details-${request.id}`}
+              label={
+                <>
+                  <ListIcon className="h-3.5 w-3.5" />
+                  Details
+                </>
+              }
+              title="Request details"
+              description="Address, equipment, named visitors, vehicles and consent."
+              className={recordLinkClasses}
+            >
+              <div className="space-y-4">
+              <dl className="divide-y divide-black/5 border-y border-black/5">
+                <InfoRow label="Address">{request.address ?? <NotGiven />}</InfoRow>
+                <InfoRow label="Equipment">{request.equipment ?? <NotGiven />}</InfoRow>
+                <InfoRow label="Notes">
+                  {request.notes ? (
+                    "Shown under Messages"
+                  ) : (
+                    <NotGiven />
+                  )}
+                </InfoRow>
+                <InfoRow label="Privacy consent">Accepted {formatTimestamp(request.consentAcceptedAt)}</InfoRow>
+              </dl>
+
+              <div>
+                <p className="mb-1 flex items-center gap-1.5 text-xs font-medium text-zinc-500">
+                  <UsersIcon className="h-3.5 w-3.5" />
+                  {request.visitorCount} visitor{request.visitorCount === 1 ? "" : "s"}
+                  {request.visitors.length > 0 && `, ${request.visitors.length} named`}
+                </p>
+                {request.visitors.length > 0 && (
+                  <ol className="max-h-40 list-decimal space-y-0.5 overflow-y-auto pl-8 text-xs text-zinc-700">
+                    {request.visitors.map((visitor, index) => (
+                      <li key={`${visitor.name}-${index}`}>{visitor.name}</li>
+                    ))}
+                  </ol>
+                )}
+              </div>
+
+              {vehicles.length > 0 && (
+                <div>
+                  <p className="mb-1 flex items-center gap-1.5 text-xs font-medium text-zinc-500">
+                    <CarIcon className="h-3.5 w-3.5" />
+                    {vehicles.length} vehicle{vehicles.length === 1 ? "" : "s"}
+                  </p>
+                  <ul className="space-y-0.5 text-xs text-zinc-700">
+                    {vehicles.map((vehicle, index) => (
+                      <li key={index}>
+                        <span className="font-mono font-semibold">{vehicle.plateNumber ?? "No plate given"}</span>
+                        {[vehicle.brand, vehicle.type].filter(Boolean).length > 0 &&
+                          ` · ${[vehicle.brand, vehicle.type].filter(Boolean).join(", ")}`}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              </div>
+            </ModalButton>
+          </RecordLinks>
 
           {request.approvedSchedule && (
             <p className="flex items-center gap-2 rounded-lg bg-forest-50 px-3 py-2 text-xs font-semibold text-forest-800">
@@ -421,62 +482,6 @@ export function VisitRequestDetail({
           currentAccountId={currentAccountId}
         />
       </div>
-
-      {/* Reference information stays collapsed until a curator asks for it. */}
-      <Collapsible
-        key={`details-${request.id}`}
-        icon={ListIcon}
-        title="Request details"
-        summary="Address, equipment, named visitors, vehicles, consent"
-      >
-        <dl className="divide-y divide-black/5 border-y border-black/5">
-          <InfoRow label="Address">{request.address ?? <NotGiven />}</InfoRow>
-          <InfoRow label="Equipment">{request.equipment ?? <NotGiven />}</InfoRow>
-          <InfoRow label="Notes">
-            {request.notes ? (
-              <a href={`#${MESSAGES_ID}`} className="text-forest-800 underline-offset-2 hover:underline">
-                Shown under Messages
-              </a>
-            ) : (
-              <NotGiven />
-            )}
-          </InfoRow>
-          <InfoRow label="Privacy consent">Accepted {formatTimestamp(request.consentAcceptedAt)}</InfoRow>
-        </dl>
-
-        <div>
-          <p className="mb-1 flex items-center gap-1.5 text-xs font-medium text-zinc-500">
-            <UsersIcon className="h-3.5 w-3.5" />
-            {request.visitorCount} visitor{request.visitorCount === 1 ? "" : "s"}
-            {request.visitors.length > 0 && `, ${request.visitors.length} named`}
-          </p>
-          {request.visitors.length > 0 && (
-            <ol className="max-h-40 list-decimal space-y-0.5 overflow-y-auto pl-8 text-xs text-zinc-700">
-              {request.visitors.map((visitor, index) => (
-                <li key={`${visitor.name}-${index}`}>{visitor.name}</li>
-              ))}
-            </ol>
-          )}
-        </div>
-
-        {vehicles.length > 0 && (
-          <div>
-            <p className="mb-1 flex items-center gap-1.5 text-xs font-medium text-zinc-500">
-              <CarIcon className="h-3.5 w-3.5" />
-              {vehicles.length} vehicle{vehicles.length === 1 ? "" : "s"}
-            </p>
-            <ul className="space-y-0.5 text-xs text-zinc-700">
-              {vehicles.map((vehicle, index) => (
-                <li key={index}>
-                  <span className="font-mono font-semibold">{vehicle.plateNumber ?? "No plate given"}</span>
-                  {[vehicle.brand, vehicle.type].filter(Boolean).length > 0 &&
-                    ` · ${[vehicle.brand, vehicle.type].filter(Boolean).join(", ")}`}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </Collapsible>
     </div>
   );
 }
