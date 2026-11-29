@@ -49,7 +49,8 @@ describe("dashboard summary mapping", () => {
       ["uncataloged", "13", "/specimens?status=UNCATALOGED"],
       ["cataloged", "14", "/specimens?status=CATALOGED"],
       ["archived", "2", "/specimens?status=ARCHIVED"],
-      ["pending", "3", "/public-website?status=PENDING"],
+      // The lists open on Pending, so no status is needed in the link.
+      ["pending", "3", "/public-website"],
       ["duplicates", "2", "/specimens/duplicates"],
     ]);
     expect(stats[0].note).toBe("+3 this month");
@@ -58,7 +59,7 @@ describe("dashboard summary mapping", () => {
 
   it("opens the visit-request tab when only visit requests are pending", () => {
     const stats = buildStats(summary({ submissions: { pendingInquiries: 0, pendingVisitRequests: 4 } }));
-    expect(stats[4].href).toBe("/public-website?tab=visits&status=PENDING");
+    expect(stats[4].href).toBe("/public-website?tab=visits");
   });
 
   it("builds the category donut and month labels from the backend totals", () => {
@@ -97,7 +98,7 @@ describe("dashboard summary mapping", () => {
       commonName: "Papilio polytes",
       storageLocation: "Room 101 › Cabinet A",
       catalogStatus: "Cataloged",
-      publicStatus: "Public",
+      publicStatus: "Eligible",
     });
   });
 });
