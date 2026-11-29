@@ -71,16 +71,34 @@ function parseDateFilters(searchParams: SearchParams, visits: boolean): DateFilt
   return { submittedFrom, submittedTo, visitDateFrom, visitDateTo };
 }
 
+/**
+ * Inquiry and visit-request lists open on the work still to do (curator feedback, 2026-11-29), as
+ * Specimens opens on Uncataloged. "Every status" is then written as status=all. The calendar shows
+ * approved visits, so it keeps every status by default.
+ */
+export const DEFAULT_SUBMISSION_STATUS = "PENDING";
+export const ALL_SUBMISSIONS_PARAM = "all";
+
+function isCalendar(query: Pick<PublicWebsiteQuery, "tab"> & Partial<VisitViewState>) {
+  return query.tab === "visits" && query.view === "calendar";
+}
+
+/** The status a list shows when the URL names none: Pending, or every status in the calendar. */
+export function defaultSubmissionStatus(query: Pick<PublicWebsiteQuery, "tab"> & Partial<VisitViewState>) {
+  return isCalendar(query) ? "" : DEFAULT_SUBMISSION_STATUS;
+}
+
 export function parsePublicWebsiteQuery(searchParams: SearchParams): PublicWebsiteQuery {
   const search = (firstValue(searchParams.search) ?? "").trim().slice(0, SEARCH_MAX);
-  const status = firstValue(searchParams.status) ?? "";
+  const rawStatus = firstValue(searchParams.status) ?? "";
+  const listDefault = rawStatus === ALL_SUBMISSIONS_PARAM ? "" : DEFAULT_SUBMISSION_STATUS;
 
   if (firstValue(searchParams.tab) === "visits") {
-    const known = VISIT_REQUEST_STATUSES.includes(status as VisitRequestStatus);
+    const known = VISIT_REQUEST_STATUSES.includes(rawStatus as VisitRequestStatus);
     const calendar = firstValue(searchParams.view) === "calendar";
     return {
       tab: "visits",
-      status: known ? (status as VisitRequestStatus) : "",
+      status: known ? (rawStatus as VisitRequestStatus) : calendar ? "" : listDefault,
       search,
       ...parseDateFilters(searchParams, true),
       view: calendar ? "calendar" : "list",
@@ -88,18 +106,20 @@ export function parsePublicWebsiteQuery(searchParams: SearchParams): PublicWebsi
     };
   }
 
-  const known = INQUIRY_STATUSES.includes(status as InquiryStatus);
+  const known = INQUIRY_STATUSES.includes(rawStatus as InquiryStatus);
   return {
     tab: "inquiries",
-    status: known ? (status as InquiryStatus) : "",
+    status: known ? (rawStatus as InquiryStatus) : listDefault,
     search,
     ...parseDateFilters(searchParams, false),
   };
 }
 
-/** True when any list filter (status, search, or a date) is set. */
+/** True when the curator narrowed the list: a status other than the default, a search, or a date. */
 export function hasListFilters(query: PublicWebsiteQuery) {
-  return Boolean(query.status || query.search || DATE_KEYS.some((key) => query[key]));
+  return Boolean(
+    query.status !== defaultSubmissionStatus(query) || query.search || DATE_KEYS.some((key) => query[key]),
+  );
 }
 
 /** The query's list filters as a stable string, for React keys that reset state when filters change. */
@@ -126,7 +146,10 @@ export function publicWebsiteHref(
     params.set("view", "calendar");
     if (query.month) params.set("month", query.month);
   }
-  if (query.status) params.set("status", query.status);
+  // Left out, the status falls back to the default; "" (every status) must then be spelled out.
+  if (query.status !== undefined && query.status !== defaultSubmissionStatus(query)) {
+    params.set("status", query.status || ALL_SUBMISSIONS_PARAM);
+  }
   if (query.search) params.set("search", query.search);
   for (const key of DATE_KEYS) {
     if (key.startsWith("visitDate") && query.tab !== "visits") continue;

@@ -92,9 +92,11 @@ export function PublicWebsiteWorkspace({
   const managementTitle = query.tab === "inquiries" ? "General Inquiry Management" : "Visit Request Management";
   const filtered = hasListFilters(query);
 
-  // The management section sits below the table, so bring it into view when a row is picked,
-  // including the one already selected. The first load and saves within a record keep the
-  // curator where they are.
+  // Wide screens show the list and the selected record side by side (curator feedback, 2026-11-29:
+  // other tabs keep the selection beside the list). The calendar needs the full width, and narrower
+  // screens stack, so there the record is brought into view when a row is picked, including the
+  // one already selected. The first load and saves within a record keep the curator where they are.
+  const sideBySide = !calendarQuery;
   const managementRef = useRef<HTMLElement>(null);
   const selectedId = selection?.record.id;
   const selectedKind = selection?.kind ?? null;
@@ -123,8 +125,10 @@ export function PublicWebsiteWorkspace({
 
   const previousSelectedId = useRef(selectedId);
   const showManagement = useCallback(() => {
+    // Beside the list (xl and up) the record is already in view.
+    if (sideBySide && window.matchMedia("(min-width: 1280px)").matches) return;
     managementRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
-  }, []);
+  }, [sideBySide]);
   useEffect(() => {
     if (selectedId && selectedId !== previousSelectedId.current) showManagement();
     previousSelectedId.current = selectedId;
@@ -134,7 +138,13 @@ export function PublicWebsiteWorkspace({
     <div className="space-y-4">
       <PublicWebsiteToolbar query={query} statusCounts={statusCounts} />
 
-      <div className="space-y-6">
+      <div
+        className={
+          sideBySide
+            ? "grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:gap-4"
+            : "space-y-6"
+        }
+      >
         <section
           id="submission-list"
           aria-label={calendarQuery ? "Visit calendar" : `${recordLabel} list`}
@@ -169,7 +179,9 @@ export function PublicWebsiteWorkspace({
             <p className="py-10 text-center text-sm text-zinc-500">
               {filtered
                 ? `No ${recordLabel} match these filters.`
-                : `No ${recordLabel} yet. New submissions from the public website appear here.`}
+                : query.status === "PENDING"
+                  ? `No pending ${recordLabel}. Choose All to see earlier ones.`
+                  : `No ${recordLabel} yet. New submissions from the public website appear here.`}
             </p>
           )}
 
@@ -229,7 +241,9 @@ export function PublicWebsiteWorkspace({
         <section
           ref={managementRef}
           aria-labelledby="submission-management-heading"
-          className="min-w-0 scroll-mt-20 space-y-3"
+          className={`@container min-w-0 scroll-mt-20 space-y-3 ${
+            sideBySide ? "xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto xl:pr-1" : ""
+          }`}
         >
           <div className="flex items-center justify-between gap-3">
             <h2 id="submission-management-heading" className="text-lg font-semibold text-zinc-900">
@@ -237,7 +251,7 @@ export function PublicWebsiteWorkspace({
             </h2>
             <a
               href="#submission-list"
-              className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-forest-800 hover:bg-forest-100 focus-visible:outline-2 focus-visible:outline-forest-700"
+              className={`${sideBySide ? "xl:hidden " : ""}inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-forest-800 hover:bg-forest-100 focus-visible:outline-2 focus-visible:outline-forest-700`}
             >
               <ChevronUpIcon className="h-3.5 w-3.5" />
               Back to list

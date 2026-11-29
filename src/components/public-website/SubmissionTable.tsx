@@ -83,14 +83,14 @@ export function SubmissionTable({
 
   if (rows.kind === "inquiry") {
     return (
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] text-left text-sm">
+      <div className="@container overflow-x-auto">
+        <table className="w-full min-w-[30rem] text-left text-sm">
           <thead>
             <tr className="border-b border-black/10 text-xs text-zinc-500">
               <th className={`${headerClasses} pl-3`}>Received</th>
               <th className={headerClasses}>From</th>
               <th className={headerClasses}>Topic</th>
-              <th className={headerClasses}>Message</th>
+              <th className={`${headerClasses} hidden @2xl:table-cell`}>Message</th>
               <th className="py-2 font-medium">Status</th>
             </tr>
           </thead>
@@ -105,7 +105,7 @@ export function SubmissionTable({
                   </div>
                 </td>
                 <td className="whitespace-nowrap py-3 pr-3 text-zinc-700">{inquiryTypeLabel(inquiry.inquiryType)}</td>
-                <td className="py-3 pr-3 text-zinc-600">
+                <td className="hidden py-3 pr-3 text-zinc-600 @2xl:table-cell">
                   <p className="line-clamp-2 max-w-[22rem] break-words">{inquiry.message}</p>
                 </td>
                 <td className="py-3">
@@ -120,14 +120,14 @@ export function SubmissionTable({
   }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] text-left text-sm">
+    <div className="@container overflow-x-auto">
+      <table className="w-full min-w-[30rem] text-left text-sm">
         <thead>
           <tr className="border-b border-black/10 text-xs text-zinc-500">
             <th className={`${headerClasses} pl-3`}>Received</th>
             <th className={headerClasses}>Contact</th>
             <th className={headerClasses}>Schedule</th>
-            <th className={`${headerClasses} text-right`}>Visitors</th>
+            <th className={`${headerClasses} hidden text-right @xl:table-cell`}>Visitors</th>
             <th className="py-2 font-medium">Status</th>
           </tr>
         </thead>
@@ -157,7 +157,7 @@ export function SubmissionTable({
                     <span className="text-zinc-400">No schedule given</span>
                   )}
                 </td>
-                <td className="py-3 pr-3 text-right tabular-nums text-zinc-700">{request.visitorCount}</td>
+                <td className="hidden py-3 pr-3 text-right tabular-nums text-zinc-700 @xl:table-cell">{request.visitorCount}</td>
                 <td className="py-3">
                   <VisitStatusBadge status={request.status} />
                 </td>
