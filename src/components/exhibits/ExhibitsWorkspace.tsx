@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { TABLE_PAGE_SIZES, TablePagination } from "@/components/ui/TablePagination";
 import { notify } from "@/components/ui/toast";
@@ -97,11 +98,31 @@ export function ExhibitsWorkspace({
           {visible.length > 0 ? (
             <ExhibitTable exhibits={visible} selectedId={selectedId} onSelect={setSelectedId} />
           ) : (
-            <p className="py-10 text-center text-sm text-zinc-500">
-              {exhibits.length === 0
-                ? "No exhibits yet. Create one from a Cataloged specimen approved for public display."
-                : "No exhibits match your search or filter."}
-            </p>
+            exhibits.length === 0 ? (
+              // An empty list now offers the next step instead of only describing it.
+              <div className="py-10 text-center">
+                <p className="text-sm text-zinc-600">
+                  No exhibits yet. An exhibit is made from a Cataloged specimen that can be shown publicly.
+                </p>
+                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setModal({ mode: "create" })}
+                    className="rounded-lg border border-forest-700 bg-forest-700 px-4 py-2 text-sm font-semibold text-white hover:bg-forest-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700"
+                  >
+                    Create your first exhibit
+                  </button>
+                  <Link
+                    href="/specimens?status=CATALOGED&publicDisplay=true"
+                    className="rounded-lg border border-zinc-400 px-4 py-2 text-sm font-semibold text-zinc-900 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700"
+                  >
+                    See eligible specimens
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <p className="py-10 text-center text-sm text-zinc-500">No exhibits match your search or filter.</p>
+            )
           )}
 
           <TablePagination
