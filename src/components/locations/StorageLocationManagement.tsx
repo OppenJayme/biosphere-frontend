@@ -264,7 +264,7 @@ export function MoveStorageLocationForm({ unit, units }: { unit: StorageUnit; un
         confirmLabel="Move location"
         pending={pending}
         pendingLabel="Moving location…"
-        className="mt-4 rounded-lg border border-forest-700 px-4 py-2 text-sm font-semibold text-forest-800 hover:bg-forest-50 disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-4 rounded-lg border border-forest-700 bg-forest-700 px-4 py-2 text-sm font-semibold text-white hover:bg-forest-800 disabled:cursor-not-allowed disabled:opacity-60"
       />
       <FormMessage message={state.message} />
     </form>

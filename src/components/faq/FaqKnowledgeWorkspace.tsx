@@ -200,7 +200,7 @@ function FaqDetail({ entry }: { entry: FaqEntry | null }) {
       </dl>
       <Link
         href={`/audit-logs?search=${encodeURIComponent(entry.id)}&affectedRecordType=faq_entry`}
-        className="mt-5 flex items-center justify-center gap-2 rounded-lg border border-forest-700 px-3 py-2 text-sm font-semibold text-forest-800 hover:bg-forest-50"
+        className="mt-5 flex items-center justify-center gap-2 rounded-lg border border-forest-700 bg-forest-700 px-3 py-2 text-sm font-semibold text-white hover:bg-forest-800"
       >
         <ClockIcon className="h-4 w-4" />
         View audit history

@@ -51,7 +51,7 @@ export default async function CuratorLayout({ children }: { children: ReactNode 
       lang="en"
       className={`${geistSans.variable} ${playfairDisplay.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-sage-50/60 font-sans text-zinc-900">
+      <body className="min-h-full bg-workspace font-sans text-zinc-900">
         <PwaRegistration />
         <InactivityGuard />
         {/* Fail closed: without a verified CURATOR role, render no curator navigation or pages. */}
@@ -91,7 +91,7 @@ function AccountVerificationError() {
               detail="You will need to sign in again to continue."
               confirmLabel="Sign out"
               pendingLabel="Signing out…"
-              className="w-full rounded-lg border border-black/15 px-4 py-2 text-sm font-semibold text-zinc-700 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 focus-visible:ring-offset-2"
+              className="w-full rounded-lg border border-zinc-400 px-4 py-2 text-sm font-semibold text-zinc-900 hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 focus-visible:ring-offset-2"
             />
           </form>
           {/* A plain link forces a fresh server render, which re-runs the verification. */}

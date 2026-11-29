@@ -10,7 +10,7 @@ export type FilterChip = {
 const BASE =
   "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700";
 const ACTIVE = "border-forest-700 bg-forest-700 text-white";
-const IDLE = "border-black/10 bg-white text-zinc-700 hover:border-forest-700/40 hover:bg-sage-50";
+const IDLE = "border-zinc-400 bg-white text-zinc-900 hover:border-forest-700 hover:bg-sage-50";
 
 /**
  * A row of status filters that also shows how many records each holds, replacing

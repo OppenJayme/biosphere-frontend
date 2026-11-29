@@ -120,12 +120,12 @@ export function SpecimenRevisionHistory({
               {page > 1 ? (
                 <Link
                   href={specimenRevisionHistoryHref(specimenId, query, page - 1)}
-                  className="rounded-md border border-black/15 px-3 py-1.5 font-medium text-zinc-700 hover:bg-sage-100"
+                  className="rounded-md border border-zinc-400 px-3 py-1.5 font-medium text-zinc-900 hover:bg-sage-100"
                 >
                   Previous
                 </Link>
               ) : (
-                <span className="rounded-md border border-black/10 px-3 py-1.5 text-zinc-400">
+                <span className="rounded-md border border-zinc-300 px-3 py-1.5 text-zinc-500">
                   Previous
                 </span>
               )}
@@ -135,12 +135,12 @@ export function SpecimenRevisionHistory({
               {page < totalPages ? (
                 <Link
                   href={specimenRevisionHistoryHref(specimenId, query, page + 1)}
-                  className="rounded-md border border-black/15 px-3 py-1.5 font-medium text-zinc-700 hover:bg-sage-100"
+                  className="rounded-md border border-zinc-400 px-3 py-1.5 font-medium text-zinc-900 hover:bg-sage-100"
                 >
                   Next
                 </Link>
               ) : (
-                <span className="rounded-md border border-black/10 px-3 py-1.5 text-zinc-400">
+                <span className="rounded-md border border-zinc-300 px-3 py-1.5 text-zinc-500">
                   Next
                 </span>
               )}

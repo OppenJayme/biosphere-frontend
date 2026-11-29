@@ -113,7 +113,7 @@ function TagRow({
             type="button"
             disabled={pending}
             onClick={() => setEditing(false)}
-            className="rounded-lg border border-black/15 px-4 py-2.5 text-sm font-semibold text-zinc-700 hover:bg-zinc-50"
+            className="rounded-lg border border-zinc-400 px-4 py-2.5 text-sm font-semibold text-zinc-900 hover:bg-zinc-100"
           >
             Cancel
           </button>
@@ -140,7 +140,7 @@ function TagRow({
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="rounded-md border border-forest-700 px-2.5 py-1 text-xs font-semibold text-forest-800 hover:bg-forest-50"
+            className="rounded-md border border-forest-700 bg-forest-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-forest-800"
           >
             Change
           </button>
@@ -291,7 +291,7 @@ export function SpecimenTagManager({
               </label>
               <button
                 type="submit"
-                className="rounded-lg border border-forest-700 px-4 py-2.5 text-sm font-semibold text-forest-800 hover:bg-forest-50"
+                className="rounded-lg border border-forest-700 bg-forest-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-forest-800"
               >
                 Search
               </button>

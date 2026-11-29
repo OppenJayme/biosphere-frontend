@@ -250,7 +250,7 @@ export function PublicWebsiteToolbar({
           {filtered && (
             <Link
               href={publicWebsiteHref({ tab: query.tab, ...viewState })}
-              className="inline-flex h-10 items-center rounded-lg border border-black/15 px-4 text-sm font-semibold text-zinc-700 hover:bg-sage-100"
+              className="inline-flex h-10 items-center rounded-lg border border-zinc-400 px-4 text-sm font-semibold text-zinc-900 hover:bg-sage-100"
             >
               Clear
             </Link>

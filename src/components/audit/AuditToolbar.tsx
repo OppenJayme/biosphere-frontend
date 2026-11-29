@@ -149,7 +149,7 @@ export function AuditToolbar({
           {anyFilter && (
             <Link
               href="/audit-logs"
-              className="rounded-lg border border-black/15 px-3.5 py-2 text-sm font-semibold text-zinc-700 hover:bg-sage-100"
+              className="rounded-lg border border-zinc-400 px-3.5 py-2 text-sm font-semibold text-zinc-900 hover:bg-sage-100"
             >
               Clear filters
             </Link>

@@ -112,7 +112,7 @@ export function SpecimenFullDetails({ detail }: { detail: SpecimenDetail }) {
           specimen.status !== "ARCHIVED" ? (
             <Link
               href={editHref("basic", "edit")}
-              className="rounded-lg border border-forest-700 px-3 py-2 text-xs font-semibold text-forest-800 hover:bg-forest-50"
+              className="rounded-lg border border-forest-700 bg-forest-700 px-3 py-2 text-xs font-semibold text-white hover:bg-forest-800"
             >
               Edit basic details
             </Link>
@@ -152,7 +152,7 @@ export function SpecimenFullDetails({ detail }: { detail: SpecimenDetail }) {
           specimen.status !== "ARCHIVED" ? (
             <Link
               href={editHref("taxonomy", "taxonomy")}
-              className="rounded-lg border border-forest-700 px-3 py-2 text-xs font-semibold text-forest-800 hover:bg-forest-50"
+              className="rounded-lg border border-forest-700 bg-forest-700 px-3 py-2 text-xs font-semibold text-white hover:bg-forest-800"
             >
               {taxonomy ? "Edit taxonomy" : "Add taxonomy"}
             </Link>
@@ -185,7 +185,7 @@ export function SpecimenFullDetails({ detail }: { detail: SpecimenDetail }) {
           specimen.status !== "ARCHIVED" ? (
             <Link
               href={editHref("provenance", "provenance")}
-              className="rounded-lg border border-forest-700 px-3 py-2 text-xs font-semibold text-forest-800 hover:bg-forest-50"
+              className="rounded-lg border border-forest-700 bg-forest-700 px-3 py-2 text-xs font-semibold text-white hover:bg-forest-800"
             >
               {provenance ? "Edit provenance" : "Add provenance"}
             </Link>
@@ -214,14 +214,14 @@ export function SpecimenFullDetails({ detail }: { detail: SpecimenDetail }) {
           <div className="flex flex-wrap gap-2">
             <Link
               href={`/specimens/${specimen.id}/lots`}
-              className="rounded-lg border border-black/15 px-3 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+              className="rounded-lg border border-forest-700 bg-forest-700 px-3 py-2 text-xs font-semibold text-white hover:bg-forest-800"
             >
               Lot history
             </Link>
             {specimen.status !== "ARCHIVED" && (
               <Link
                 href={addLotHref}
-                className="rounded-lg border border-forest-700 px-3 py-2 text-xs font-semibold text-forest-800 hover:bg-forest-50"
+                className="rounded-lg border border-forest-700 bg-forest-700 px-3 py-2 text-xs font-semibold text-white hover:bg-forest-800"
               >
                 Add lot
               </Link>
@@ -272,7 +272,7 @@ export function SpecimenFullDetails({ detail }: { detail: SpecimenDetail }) {
           action={
             <Link
               href={`/specimens/${specimen.id}/media`}
-              className="rounded-lg border border-forest-700 px-3 py-2 text-xs font-semibold text-forest-800 hover:bg-forest-50"
+              className="rounded-lg border border-forest-700 bg-forest-700 px-3 py-2 text-xs font-semibold text-white hover:bg-forest-800"
             >
               {specimen.status === "ARCHIVED" ? "View media" : "Manage media"}
             </Link>
@@ -307,7 +307,7 @@ export function SpecimenFullDetails({ detail }: { detail: SpecimenDetail }) {
             specimen.status !== "ARCHIVED" ? (
               <Link
                 href={`/specimens/${specimen.id}/tags`}
-                className="rounded-lg border border-forest-700 px-3 py-2 text-xs font-semibold text-forest-800 hover:bg-forest-50"
+                className="rounded-lg border border-forest-700 bg-forest-700 px-3 py-2 text-xs font-semibold text-white hover:bg-forest-800"
               >
                 Edit tags
               </Link>

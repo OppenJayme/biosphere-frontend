@@ -40,7 +40,7 @@ export const primaryButtonClasses =
 export const dangerButtonClasses =
   "inline-flex w-full items-center justify-center gap-2 rounded-lg bg-red-600 py-2.5 text-sm font-semibold text-white hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 disabled:opacity-60";
 export const secondaryButtonClasses =
-  "inline-flex w-full items-center justify-center gap-2 rounded-lg border border-forest-700 py-2.5 text-sm font-semibold text-forest-700 hover:bg-forest-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 focus-visible:ring-offset-2 disabled:opacity-60";
+  "inline-flex w-full items-center justify-center gap-2 rounded-lg border border-forest-700 bg-forest-700 py-2.5 text-sm font-semibold text-white hover:bg-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 focus-visible:ring-offset-2 disabled:opacity-60";
 
 /**
  * Buttons for a record's action row; each opens a modal. Every button fills its grid cell at the
@@ -49,7 +49,7 @@ export const secondaryButtonClasses =
 const actionButtonBase =
   "inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-center text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 focus-visible:ring-offset-2 disabled:opacity-60";
 export const actionButtonClasses = `${actionButtonBase} border border-forest-700 bg-forest-700 text-white hover:bg-forest-800`;
-export const actionButtonSecondaryClasses = `${actionButtonBase} border border-forest-700 bg-white text-forest-700 hover:bg-forest-50`;
+export const actionButtonSecondaryClasses = `${actionButtonBase} border border-forest-700 bg-forest-700 text-white hover:bg-forest-800`;
 
 /** The action buttons at the bottom of a record's summary card, in an even two-column grid. */
 export function ActionRow({ children }: { children: ReactNode }) {

@@ -153,7 +153,7 @@ export default async function SpecimenLotPage({ params, searchParams }: Specimen
         <div className="flex items-center gap-2">
           <Link
             href={`/specimens/${id}/lots`}
-            className="rounded-lg border border-black/15 px-3 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+            className="rounded-lg border border-zinc-400 px-3 py-2 text-xs font-semibold text-zinc-900 hover:bg-zinc-100"
           >
             All lots and history
           </Link>

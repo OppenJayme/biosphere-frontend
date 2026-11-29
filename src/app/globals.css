@@ -19,6 +19,8 @@
 
   --color-sage-50: #f7f8f2;
   --color-sage-100: #eef1e4;
+  /* Curator workspace background: dark enough that white cards stand out. */
+  --color-workspace: #ebeee5;
 
   /* Semantic tokens for the public site (light only). Values match the
      curator UI, so shared components (Button, Field, Modal) look the same there. */
@@ -72,6 +74,7 @@
 
   --color-sage-50: var(--color-sage-50);
   --color-sage-100: var(--color-sage-100);
+  --color-workspace: var(--color-workspace);
 }
 
 /* Tailwind 4 and native form controls keep the arrow cursor, so they did not look clickable.

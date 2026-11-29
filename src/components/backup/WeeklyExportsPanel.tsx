@@ -292,7 +292,7 @@ export function WeeklyExportsPanel({
                         type="button"
                         onClick={() => download(entry)}
                         disabled={downloading !== null}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-black/15 px-3 py-1.5 text-sm font-medium text-zinc-800 hover:bg-zinc-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-400 px-3 py-1.5 text-sm font-medium text-zinc-900 hover:bg-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         <DownloadIcon className="h-4 w-4" aria-hidden="true" />
                         {downloading === entry.id ? "Downloading…" : "Download"}

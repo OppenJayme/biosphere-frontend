@@ -103,7 +103,7 @@ function ResendInvitation({ user }: { user: AccountUser }) {
         confirmLabel="Resend invitation"
         pending={pending}
         pendingLabel="Sending invitation…"
-        className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-forest-700 bg-white px-3 py-1.5 text-xs font-semibold text-forest-800 hover:bg-forest-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-forest-700 bg-forest-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
       />
       {state.message && (
         <p role="alert" className="mt-2 text-xs font-medium text-red-700">
