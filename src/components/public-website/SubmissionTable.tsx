@@ -90,7 +90,7 @@ export function SubmissionTable({
               <th className={`${headerClasses} pl-3`}>Received</th>
               <th className={headerClasses}>From</th>
               <th className={`${headerClasses} hidden @lg:table-cell`}>Topic</th>
-              <th className={`${headerClasses} hidden @2xl:table-cell`}>Message</th>
+              <th className={`${headerClasses} hidden @5xl:table-cell`}>Message</th>
               <th className="py-2 font-medium">Status</th>
             </tr>
           </thead>
@@ -101,13 +101,13 @@ export function SubmissionTable({
                 <td className="py-3 pr-3">
                   <div className="min-w-0">
                     {nameLink(inquiry.id, inquiry.name)}
-                    <p className="line-clamp-2 break-words text-xs text-zinc-500">{inquiry.organization ?? inquiry.email}</p>
+                    <p className="line-clamp-2 text-xs text-zinc-500 wrap-anywhere">{inquiry.organization ?? inquiry.email}</p>
                     {/* A narrow list (beside the open record) drops the Topic column and shows it here. */}
                     <p className="text-xs text-zinc-700 @lg:hidden">{inquiryTypeLabel(inquiry.inquiryType)}</p>
                   </div>
                 </td>
-                <td className="hidden whitespace-nowrap py-3 pr-3 text-zinc-700 @lg:table-cell">{inquiryTypeLabel(inquiry.inquiryType)}</td>
-                <td className="hidden py-3 pr-3 text-zinc-600 @2xl:table-cell">
+                <td className="hidden py-3 pr-3 text-zinc-700 @lg:table-cell">{inquiryTypeLabel(inquiry.inquiryType)}</td>
+                <td className="hidden py-3 pr-3 text-zinc-600 @5xl:table-cell">
                   <p className="line-clamp-2 max-w-[22rem] break-words">{inquiry.message}</p>
                 </td>
                 <td className="py-3 @max-xl:*:whitespace-normal @max-xl:*:rounded-lg">
@@ -142,7 +142,7 @@ export function SubmissionTable({
                 <td className="py-3 pr-3">
                   <div className="min-w-0">
                     {nameLink(request.id, request.name)}
-                    <p className="line-clamp-2 break-words text-xs text-zinc-500">{request.organization}</p>
+                    <p className="line-clamp-2 text-xs text-zinc-500 wrap-anywhere">{request.organization}</p>
                   </div>
                 </td>
                 <td className="whitespace-nowrap py-3 pr-3 text-xs text-zinc-700">
