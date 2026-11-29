@@ -267,15 +267,15 @@ export function SpecimenToolbar({
                 </select>
               </label>
               <label className="text-xs font-medium text-zinc-600">
-                Public eligibility
+                Can be shown publicly
                 <select
                   name="publicDisplay"
                   defaultValue={query.publicDisplay === null ? "" : String(query.publicDisplay)}
                   className={controlClasses}
                 >
-                  <option value="">All eligibility states</option>
-                  <option value="true">Eligible</option>
-                  <option value="false">Not eligible</option>
+                  <option value="">Any</option>
+                  <option value="true">Yes, eligible</option>
+                  <option value="false">No, not eligible</option>
                 </select>
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -295,7 +295,7 @@ export function SpecimenToolbar({
                   stays hidden while "All locations" is selected (pure CSS: this form is server-rendered). */}
               <div className="group/location sm:col-span-2">
                 <label className="block text-xs font-medium text-zinc-600">
-                  Storage location (active lot)
+                  Stored in
                   <select
                     name="storageUnitId"
                     defaultValue={query.storageUnitId ?? ""}
@@ -332,7 +332,7 @@ export function SpecimenToolbar({
                 </label>
               </div>
               <label className="text-xs font-medium text-zinc-600">
-                Condition (active lot)
+                Condition of stored items
                 <ConditionField
                   name="conditionClass"
                   defaultValue={query.conditionClass}

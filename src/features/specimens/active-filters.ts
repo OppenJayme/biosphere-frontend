@@ -45,7 +45,7 @@ export function activeSpecimenFilters(
   if (query.publicDisplay !== null) {
     chips.push({
       key: "publicDisplay",
-      label: query.publicDisplay ? "Public: eligible" : "Public: not eligible",
+      label: query.publicDisplay ? "Can be shown publicly" : "Not for public display",
       removeHref: without({ publicDisplay: null }),
     });
   }
