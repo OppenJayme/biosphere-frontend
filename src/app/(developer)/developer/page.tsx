@@ -55,7 +55,7 @@ export default async function DeveloperPage({
             and deploying approved AR assets. Every action here is recorded in the protected audit log.
           </p>
         </div>
-        <InviteCuratorButton curators={curators} />
+        <InviteCuratorButton bootstrapAvailable={invitationTable?.page.bootstrapAvailable ?? null} />
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">

@@ -53,6 +53,8 @@ export const invitationRequestPageSchema = z.object({
     decided: z.number().int().nonnegative(),
     all: z.number().int().nonnegative(),
   }),
+  /** Developer only: the next curator invitation would skip review (one-time first curator). */
+  bootstrapAvailable: z.boolean(),
 });
 
 export type InvitationRole = (typeof INVITATION_ROLES)[number];

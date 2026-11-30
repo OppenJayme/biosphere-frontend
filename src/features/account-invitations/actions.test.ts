@@ -40,7 +40,14 @@ function requestBody(overrides: Record<string, unknown> = {}) {
 }
 
 function pageBody(items: unknown[], counts: Record<string, number>, total = items.length) {
-  return { items, total, page: 1, limit: 10, counts: { needsAction: 0, open: 0, decided: 0, all: 0, ...counts } };
+  return {
+    items,
+    total,
+    page: 1,
+    limit: 10,
+    counts: { needsAction: 0, open: 0, decided: 0, all: 0, ...counts },
+    bootstrapAvailable: false,
+  };
 }
 
 const approve = () => approveInvitationAction(REQUEST_ID, {}, new FormData());

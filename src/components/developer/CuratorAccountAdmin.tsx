@@ -84,22 +84,48 @@ function useModalSuccess<S>(state: S, succeeded: (state: S) => string | null) {
 }
 
 /**
- * The Developer requests a curator or developer account. A curator must approve it before the
- * email is sent; only the very first curator, when no curator exists to approve, is sent at once.
+ * What the form says about review. The backend decides whether the one-time first-curator
+ * invitation is still available and reports it with the approvals list (bootstrapAvailable), so
+ * this wording never guesses from the curator list. null: the list could not be loaded.
  */
-function OnboardCuratorForm({ hasActiveCurator }: { hasActiveCurator: boolean }) {
+function reviewWording(bootstrapAvailable: boolean | null) {
+  if (bootstrapAvailable === true) {
+    return {
+      banner:
+        "This system has never had a curator, so one first-curator invitation is sent at once without review. Every later invitation, and any developer account, needs a curator's approval.",
+      confirm:
+        "A curator invitation is emailed now, because no curator exists to approve it. A developer account still needs a curator's approval.",
+    };
+  }
+  if (bootstrapAvailable === false) {
+    return {
+      banner: "A curator must approve this request before the invitation email is sent.",
+      confirm: "A curator must approve it. Nothing is emailed until they do.",
+    };
+  }
+  return {
+    banner:
+      "Whether this request needs a curator's approval could not be checked right now. The message after you send it says what happened.",
+    confirm: "The message after you send it says whether it was sent or is waiting for a curator's approval.",
+  };
+}
+
+/**
+ * The Developer requests a curator or developer account. A curator must approve it before the
+ * email is sent, except the single first-curator invitation of a system that never had a curator.
+ */
+function OnboardCuratorForm({ bootstrapAvailable }: { bootstrapAvailable: boolean | null }) {
   const [state, action, pending] = useActionState<InvitationRequestState, FormData>(requestInvitationAction, {
     values: emptyRequestValues("CURATOR"),
   });
   useModalSuccess(state, (next) => next.success ?? null);
   const fieldError = state.errors ? Object.values(state.errors)[0] : undefined;
+  const wording = reviewWording(bootstrapAvailable);
 
   return (
     <>
       <p className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950">
-        {hasActiveCurator
-          ? "A curator must approve this request before the invitation email is sent."
-          : "No curator has accepted an account yet, so a first curator invitation is sent at once. Later invitations need a curator's approval."}
+        {wording.banner}
       </p>
       {/* key resets the uncontrolled inputs after a successful invite. */}
       <form key={state.success ?? "form"} action={action} className="grid gap-3 sm:grid-cols-2">
@@ -136,11 +162,7 @@ function OnboardCuratorForm({ hasActiveCurator }: { hasActiveCurator: boolean })
           <ConfirmButton
             label="Request invitation"
             question="Send this invitation request?"
-            detail={
-              hasActiveCurator
-                ? "A curator must approve it. Nothing is emailed until they do."
-                : "A curator invitation is emailed now, because no curator can approve yet. A developer account still needs a curator's approval."
-            }
+            detail={wording.confirm}
             confirmLabel="Send request"
             pending={pending}
             pendingLabel="Sending request…"
@@ -154,8 +176,7 @@ function OnboardCuratorForm({ hasActiveCurator }: { hasActiveCurator: boolean })
 }
 
 /** Page-header button that opens the invitation request form. */
-export function InviteCuratorButton({ curators }: { curators: CuratorAccount[] | null }) {
-  const hasActiveCurator = curators?.some((curator) => curatorState(curator) === "active") ?? false;
+export function InviteCuratorButton({ bootstrapAvailable }: { bootstrapAvailable: boolean | null }) {
   return (
     <ModalButton
       label="Invite account"
@@ -163,7 +184,7 @@ export function InviteCuratorButton({ curators }: { curators: CuratorAccount[] |
       description="Requests a new account. After approval, a secure password-setup invitation is emailed. The person sets their own password; no password is ever entered here."
       className={primaryButtonClasses}
     >
-      <OnboardCuratorForm hasActiveCurator={hasActiveCurator} />
+      <OnboardCuratorForm bootstrapAvailable={bootstrapAvailable} />
     </ModalButton>
   );
 }
