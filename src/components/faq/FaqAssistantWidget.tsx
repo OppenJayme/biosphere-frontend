@@ -504,6 +504,7 @@ function AssistantReply({
     <div className="space-y-2">
       <AssistantBubble>
         <span className="sr-only">Assistant: </span>
+        {message.assisted && <span className="sr-only">AI-assisted wording from approved museum FAQs. </span>}
         {/* The live region reads the full reply once; the typed copy is visual only. */}
         <span className="sr-only">{message.text}</span>
         <span aria-hidden="true" className={`whitespace-pre-wrap ${message.kind === "error" ? "text-ink-muted" : ""}`}>
