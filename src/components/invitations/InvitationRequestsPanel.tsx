@@ -2,28 +2,42 @@
  * Invitation approval (panel recommendation, 2026-11-29), shown on the curator Users page and
  * the Developer interface. A curator's request waits for the Developer, and a Developer's for a
  * curator; only after approval is the account created and the email sent. The backend decides
- * who may review or cancel (canReview / canCancel); these controls only follow its answer.
+ * who may review, cancel or check (canReview / canCancel / canReconcile); these controls only
+ * follow its answer.
  *
- * Laid out like the Users and Specimens tables: a white card, filter chips with counts, a table
- * with avatars and small status pills, and the same compact row buttons.
+ * The backend filters, counts and pages (PR review, 2026-11-30), so the chips, counts, empty
+ * states and pages always describe every matching request, not a truncated list. The view and
+ * page live in the URL. Laid out like the Users and Specimens tables.
  */
 
 "use client";
 
-import { useActionState, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect, useId, useRef, useTransition } from "react";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { FilterChips } from "@/components/ui/FilterChips";
 import { InfoTip } from "@/components/ui/InfoTip";
 import { ModalButton } from "@/components/ui/ModalButton";
+import { TablePagination } from "@/components/ui/TablePagination";
 import { notify, reportActionDone, useResultToast } from "@/components/ui/toast";
 import {
   approveInvitationAction,
   cancelInvitationAction,
+  reconcileInvitationAction,
   rejectInvitationAction,
 } from "@/features/account-invitations/actions";
 import { REVIEW_NOTE_MAX_LENGTH, type InvitationReviewState } from "@/features/account-invitations/form";
-import { ROLE_LABELS, type InvitationRequest } from "@/features/account-invitations/types";
+import {
+  INVITATION_PAGE_SIZES,
+  INVITATION_QUERY_KEYS,
+  ROLE_LABELS,
+  type InvitationRequest,
+  type InvitationRequestPage,
+  type InvitationView,
+} from "@/features/account-invitations/types";
 import { avatarColor, initialsOf } from "@/features/user-accounts/view";
+
+const ANCHOR = "invitation-approvals";
 
 // Same compact row buttons as the specimen lifecycle and lot panels.
 const BUTTON_PRIMARY =
@@ -35,14 +49,30 @@ const BUTTON_QUIET =
 
 // Same pill as the Users and Specimens tables.
 const PILL = "rounded-full px-2.5 py-1 text-[0.6875rem] font-medium whitespace-nowrap";
-const STATUS: Record<InvitationRequest["status"], [label: string, tone: string]> = {
-  PENDING: ["Awaiting approval", "bg-amber-100 text-amber-700"],
-  APPROVED: ["Approved", "bg-forest-100 text-forest-700"],
-  REJECTED: ["Rejected", "bg-red-100 text-red-600"],
-  CANCELLED: ["Cancelled", "bg-zinc-100 text-zinc-700"],
-};
 
-type Filter = "mine" | "pending" | "decided" | "all";
+function statusPill(request: InvitationRequest): [label: string, tone: string] {
+  switch (request.status) {
+    case "PENDING":
+      return ["Awaiting approval", "bg-amber-100 text-amber-700"];
+    case "PROVISIONING":
+      return request.needsCheck
+        ? ["Unconfirmed", "bg-orange-100 text-orange-800"]
+        : ["Sending…", "bg-sky-100 text-sky-800"];
+    case "APPROVED":
+      return ["Approved", "bg-forest-100 text-forest-700"];
+    case "REJECTED":
+      return ["Rejected", "bg-red-100 text-red-600"];
+    case "CANCELLED":
+      return ["Cancelled", "bg-zinc-100 text-zinc-700"];
+  }
+}
+
+const EMPTY: Record<InvitationView, string> = {
+  "needs-action": "Nothing needs your action right now.",
+  open: "No invitation requests are waiting.",
+  decided: "No requests have been decided yet.",
+  all: "No invitation requests yet.",
+};
 
 const DATE = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
@@ -56,12 +86,22 @@ function approverLabel(request: InvitationRequest) {
   return request.approverRole === "DEVELOPER" ? "the Developer" : "a curator";
 }
 
+/** Toasts a row action's result; an unconfirmed result stays on screen until dismissed. */
+function useRowResult(state: InvitationReviewState) {
+  useResultToast(state.uncertain ? {} : state);
+  const initial = useRef(state);
+  useEffect(() => {
+    if (state === initial.current || !state.uncertain || !state.message) return;
+    notify("warning", state.message);
+  }, [state]);
+}
+
 function ApproveControl({ request }: { request: InvitationRequest }) {
   const [state, action, pending] = useActionState<InvitationReviewState, FormData>(
     approveInvitationAction.bind(null, request.id),
     {},
   );
-  useResultToast(state);
+  useRowResult(state);
   return (
     <form action={action}>
       <ConfirmButton
@@ -109,7 +149,7 @@ function RejectForm({ request }: { request: InvitationRequest }) {
         />
       </div>
       {state.message && (
-        <p role="alert" className="text-xs text-red-700">
+        <p role="alert" className={`text-xs ${state.uncertain ? "text-orange-800" : "text-red-700"}`}>
           {state.message}
         </p>
       )}
@@ -134,7 +174,7 @@ function CancelControl({ request }: { request: InvitationRequest }) {
     cancelInvitationAction.bind(null, request.id),
     {},
   );
-  useResultToast(state);
+  useRowResult(state);
   return (
     <form action={action}>
       <ConfirmButton
@@ -150,7 +190,36 @@ function CancelControl({ request }: { request: InvitationRequest }) {
   );
 }
 
+/** Settles an approval whose result was never confirmed, against the account records. */
+function ReconcileControl({ request }: { request: InvitationRequest }) {
+  const [state, action, pending] = useActionState<InvitationReviewState, FormData>(
+    reconcileInvitationAction.bind(null, request.id),
+    {},
+  );
+  useRowResult(state);
+  return (
+    <form action={action}>
+      <ConfirmButton
+        label="Check status"
+        question={`Check the invitation for ${request.fullName}?`}
+        detail="BioSphere looks up whether the account was created. If it was, the request is marked approved and no second email is sent. If nothing was created, the request goes back to waiting."
+        confirmLabel="Check now"
+        pending={pending}
+        pendingLabel="Checking…"
+        className={BUTTON_PRIMARY}
+      />
+    </form>
+  );
+}
+
 function RowActions({ request }: { request: InvitationRequest }) {
+  if (request.canReconcile) {
+    return (
+      <div className="flex justify-end">
+        <ReconcileControl request={request} />
+      </div>
+    );
+  }
   if (request.canReview) {
     return (
       <div className="flex justify-end gap-2">
@@ -177,16 +246,25 @@ function RowActions({ request }: { request: InvitationRequest }) {
   if (request.status === "PENDING") {
     return <p className="text-right text-xs text-zinc-500">Waiting for {approverLabel(request)}</p>;
   }
+  if (request.status === "PROVISIONING") {
+    return (
+      <p className="text-right text-xs text-zinc-500">
+        {request.needsCheck ? `Waiting for ${approverLabel(request)} to check it` : "Being sent"}
+      </p>
+    );
+  }
   return null;
 }
 
 /** Who decided and when, or the rejection reason, under the status pill. */
 function Outcome({ request }: { request: InvitationRequest }) {
-  const [label, tone] = STATUS[request.status];
+  const [label, tone] = statusPill(request);
   let detail: string | null = null;
   if (request.status === "PENDING") detail = request.canCancel ? `Waiting for ${approverLabel(request)}` : null;
-  else if (request.reviewedBy) detail = `by ${request.reviewedBy.fullName}, ${shortDate(request.reviewedAt)}`;
-  else if (request.status === "CANCELLED") detail = "Withdrawn by the requester";
+  else if (request.status === "PROVISIONING") {
+    detail = request.needsCheck ? "The result was not confirmed" : `Approved by ${request.reviewedBy?.fullName ?? "the Developer"}`;
+  } else if (request.reviewedBy) detail = `by ${request.reviewedBy.fullName}, ${shortDate(request.reviewedAt)}`;
+  else if (request.status === "CANCELLED") detail = request.bootstrap ? null : "Withdrawn by the requester";
   return (
     <div className="space-y-1">
       <span className={`${PILL} ${tone}`}>{label}</span>
@@ -200,119 +278,153 @@ function Outcome({ request }: { request: InvitationRequest }) {
   );
 }
 
-export function InvitationRequestsPanel({ requests }: { requests: InvitationRequest[] | null }) {
-  const counts = useMemo(() => {
-    const list = requests ?? [];
-    return {
-      mine: list.filter((request) => request.canReview).length,
-      pending: list.filter((request) => request.status === "PENDING").length,
-      decided: list.filter((request) => request.status !== "PENDING").length,
-      all: list.length,
-    };
-  }, [requests]);
-  // Open on what needs this person; fall back to everything still pending.
-  const [filter, setFilter] = useState<Filter>(counts.mine > 0 ? "mine" : "pending");
+function ReloadButton() {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  return (
+    <button
+      type="button"
+      onClick={() => startTransition(() => router.refresh())}
+      disabled={pending}
+      className={BUTTON_QUIET}
+    >
+      {pending ? "Reloading…" : "Reload list"}
+    </button>
+  );
+}
 
-  const rows = (requests ?? []).filter((request) => {
-    if (filter === "mine") return request.canReview;
-    if (filter === "pending") return request.status === "PENDING";
-    if (filter === "decided") return request.status !== "PENDING";
-    return true;
-  });
+export function InvitationRequestsPanel({
+  table,
+  basePath,
+  params,
+}: {
+  /** The backend's page for the current view, or null when it could not be loaded. */
+  table: { view: InvitationView; page: InvitationRequestPage } | null;
+  /** The page this panel sits on, for its links ("/users" or "/developer"). */
+  basePath: string;
+  /** The page's other search params, kept when the view or page changes. */
+  params: Record<string, string>;
+}) {
+  function href(next: { view?: InvitationView; page?: number; limit?: number }) {
+    const search = new URLSearchParams(params);
+    const view = next.view ?? table?.view;
+    if (view) search.set(INVITATION_QUERY_KEYS.view, view);
+    search.set(INVITATION_QUERY_KEYS.page, String(next.page ?? 1));
+    const limit = next.limit ?? table?.page.limit;
+    if (limit) search.set(INVITATION_QUERY_KEYS.limit, String(limit));
+    return `${basePath}?${search.toString()}#${ANCHOR}`;
+  }
 
-  const empty: Record<Filter, string> = {
-    mine: "Nothing needs your approval right now.",
-    pending: "No invitation requests are waiting.",
-    decided: "No requests have been decided yet.",
-    all: "No invitation requests yet.",
-  };
+  const counts = table?.page.counts;
 
   return (
-    <section className="min-w-0 space-y-4 rounded-xl border border-black/10 bg-white p-5" aria-labelledby="invitation-approvals">
+    <section id={ANCHOR} className="min-w-0 scroll-mt-4 space-y-4 rounded-xl border border-black/10 bg-white p-5" aria-labelledby={`${ANCHOR}-title`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="invitation-approvals" className="flex items-center gap-2 text-base font-semibold text-zinc-900">
+        <h2 id={`${ANCHOR}-title`} className="flex items-center gap-2 text-base font-semibold text-zinc-900">
           Invitation approvals
           <InfoTip label="Invitation approvals" align="start">
             Every invitation needs a second person. A curator&apos;s request is approved by the Developer, and the
             Developer&apos;s by a curator. The email is sent only after approval, and every step is recorded in the
             audit log.
           </InfoTip>
-          {counts.mine > 0 && (
-            <span className={`${PILL} bg-amber-100 text-amber-700`}>{counts.mine} need your approval</span>
+          {counts && counts.needsAction > 0 && (
+            <span className={`${PILL} bg-amber-100 text-amber-700`}>{counts.needsAction} need your action</span>
           )}
         </h2>
-        {requests !== null && (
+        <ReloadButton />
+      </div>
+
+      {table === null || !counts ? (
+        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
+          Invitation requests could not be loaded. Use Reload list, or try again later.
+        </p>
+      ) : (
+        <>
           <FilterChips
             label="Filter invitation requests"
             chips={[
-              { label: "Needs my approval", count: counts.mine, active: filter === "mine", onClick: () => setFilter("mine") },
-              { label: "All pending", count: counts.pending, active: filter === "pending", onClick: () => setFilter("pending") },
-              { label: "Decided", count: counts.decided, active: filter === "decided", onClick: () => setFilter("decided") },
-              { label: "All", count: counts.all, active: filter === "all", onClick: () => setFilter("all") },
+              { label: "Needs my action", count: counts.needsAction, active: table.view === "needs-action", href: href({ view: "needs-action" }) },
+              { label: "Open", count: counts.open, active: table.view === "open", href: href({ view: "open" }) },
+              { label: "Decided", count: counts.decided, active: table.view === "decided", href: href({ view: "decided" }) },
+              { label: "All", count: counts.all, active: table.view === "all", href: href({ view: "all" }) },
             ]}
           />
-        )}
-      </div>
 
-      {requests === null ? (
-        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
-          Invitation requests could not be loaded. Reload the page or try again later.
-        </p>
-      ) : rows.length === 0 ? (
-        <p className="py-10 text-center text-sm text-zinc-500">{empty[filter]}</p>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-left text-sm">
-            <thead>
-              <tr className="border-b border-black/10 text-xs text-zinc-500">
-                <th className="py-2 pr-3 pl-3 font-medium">Invitee</th>
-                <th className="py-2 pr-3 font-medium">Role</th>
-                <th className="py-2 pr-3 font-medium">Requested by</th>
-                <th className="py-2 pr-3 font-medium">Requested On</th>
-                <th className="py-2 pr-3 font-medium">Status</th>
-                <th className="py-2 pr-0">
-                  <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-black/5">
-              {rows.map((request) => (
-                <tr key={request.id} className={request.canReview ? "bg-amber-50/40" : undefined}>
-                  <td className="py-2.5 pr-3 pl-3">
-                    <div className="flex items-center gap-3">
-                      <span
-                        aria-hidden="true"
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white ${avatarColor(request.id)}`}
-                      >
-                        {initialsOf(request.fullName)}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="max-w-56 truncate font-medium text-zinc-900" title={request.fullName}>
-                          {request.fullName}
-                        </p>
-                        <p className="max-w-56 truncate text-xs text-zinc-500" title={request.email}>
-                          {request.email}
-                        </p>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="py-2.5 pr-3 whitespace-nowrap text-zinc-700">{ROLE_LABELS[request.role]}</td>
-                  <td className="py-2.5 pr-3 whitespace-nowrap text-zinc-600">
-                    {request.requestedBy.fullName}
-                    <span className="block text-xs text-zinc-500">{ROLE_LABELS[request.requestedBy.role]}</span>
-                  </td>
-                  <td className="py-2.5 pr-3 whitespace-nowrap text-zinc-500">{shortDate(request.createdAt)}</td>
-                  <td className="py-2.5 pr-3 align-middle">
-                    <Outcome request={request} />
-                  </td>
-                  <td className="py-2.5 pr-0">
-                    <RowActions request={request} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+          {table.page.items.length === 0 ? (
+            <p className="py-10 text-center text-sm text-zinc-500">
+              {table.page.total > 0 ? "There are no requests on this page." : EMPTY[table.view]}
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[760px] text-left text-sm">
+                <thead>
+                  <tr className="border-b border-black/10 text-xs text-zinc-500">
+                    <th className="py-2 pr-3 pl-3 font-medium">Invitee</th>
+                    <th className="py-2 pr-3 font-medium">Role</th>
+                    <th className="py-2 pr-3 font-medium">Requested by</th>
+                    <th className="py-2 pr-3 font-medium">Requested On</th>
+                    <th className="py-2 pr-3 font-medium">Status</th>
+                    <th className="py-2 pr-0">
+                      <span className="sr-only">Actions</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-black/5">
+                  {table.page.items.map((request) => (
+                    <tr
+                      key={request.id}
+                      className={request.canReview || request.canReconcile ? "bg-amber-50/40" : undefined}
+                    >
+                      <td className="py-2.5 pr-3 pl-3">
+                        <div className="flex items-center gap-3">
+                          <span
+                            aria-hidden="true"
+                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white ${avatarColor(request.id)}`}
+                          >
+                            {initialsOf(request.fullName)}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="max-w-56 truncate font-medium text-zinc-900" title={request.fullName}>
+                              {request.fullName}
+                            </p>
+                            <p className="max-w-56 truncate text-xs text-zinc-500" title={request.email}>
+                              {request.email}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="py-2.5 pr-3 whitespace-nowrap text-zinc-700">{ROLE_LABELS[request.role]}</td>
+                      <td className="py-2.5 pr-3 whitespace-nowrap text-zinc-600">
+                        {request.requestedBy.fullName}
+                        <span className="block text-xs text-zinc-500">{ROLE_LABELS[request.requestedBy.role]}</span>
+                      </td>
+                      <td className="py-2.5 pr-3 whitespace-nowrap text-zinc-500">{shortDate(request.createdAt)}</td>
+                      <td className="py-2.5 pr-3 align-middle">
+                        <Outcome request={request} />
+                      </td>
+                      <td className="py-2.5 pr-0">
+                        <RowActions request={request} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {table.page.total > 0 && (
+            <TablePagination
+              label="Invitation request pages"
+              noun="requests"
+              sizes={INVITATION_PAGE_SIZES}
+              page={table.page.page}
+              pageSize={table.page.limit}
+              total={table.page.total}
+              hrefFor={(page) => href({ page })}
+              sizeHrefFor={(limit) => href({ limit, page: 1 })}
+            />
+          )}
+        </>
       )}
     </section>
   );

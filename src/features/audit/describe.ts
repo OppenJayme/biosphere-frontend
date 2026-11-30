@@ -128,6 +128,7 @@ const PHRASES: Record<string, [past: string, base: string]> = {
   APPROVE_INVITATION: ["approved an account invitation", "approve an account invitation"],
   REJECT_INVITATION: ["rejected an account invitation", "reject an account invitation"],
   CANCEL_INVITATION: ["cancelled an account invitation request", "cancel an account invitation request"],
+  RECONCILE_INVITATION: ["checked the status of an account invitation", "check the status of an account invitation"],
   ONBOARDING_COMPLETED: ["finished setting up their account", "finish setting up their account"],
   PASSWORD_CHANGED: ["changed their password", "change their password"],
   PASSWORD_RECOVERY_REQUESTED: ["requested a password reset code", "request a password reset code"],

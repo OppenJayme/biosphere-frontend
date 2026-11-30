@@ -5,8 +5,8 @@ import { StatCard } from "@/components/ui/StatCard";
 import { InviteCuratorDialog } from "@/components/users/InviteCuratorDialog";
 import { UsersWorkspace } from "@/components/users/UsersWorkspace";
 import { InvitationRequestsPanel } from "@/components/invitations/InvitationRequestsPanel";
-import { listInvitationRequests } from "@/features/account-invitations/api";
-import type { InvitationRequest } from "@/features/account-invitations/types";
+import { loadInvitationTable } from "@/features/account-invitations/api";
+import { otherPageParams, parseInvitationListQuery } from "@/features/account-invitations/types";
 import { listUserAccounts } from "@/features/user-accounts/api";
 import type { UserAccount } from "@/features/user-accounts/types";
 import { buildUserStats, toAccountUser } from "@/features/user-accounts/view";
@@ -18,12 +18,17 @@ export const metadata: Metadata = {
   title: "Users",
 };
 
-export default async function UsersPage() {
+export default async function UsersPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const user = await verifySession();
   if (!user) redirect("/login?from=/users");
 
   let accounts: UserAccount[] | null = null;
-  const requestsPromise = listInvitationRequests().catch((): InvitationRequest[] | null => null);
+  const params = await searchParams;
+  const tablePromise = loadInvitationTable(parseInvitationListQuery(params));
   try {
     accounts = await listUserAccounts();
   } catch (error) {
@@ -32,7 +37,7 @@ export default async function UsersPage() {
     }
     // Anything else (backend down, 403, bad payload) shows the error state below.
   }
-  const requests = await requestsPromise;
+  const invitationTable = await tablePromise;
 
   const account = await getAccountInfo();
   const users = accounts?.map((item) => toAccountUser(item, account?.accountId ?? null)) ?? null;
@@ -53,7 +58,7 @@ export default async function UsersPage() {
             ))}
           </div>
 
-          <InvitationRequestsPanel requests={requests} />
+          <InvitationRequestsPanel table={invitationTable} basePath="/users" params={otherPageParams(params)} />
 
           <UsersWorkspace users={users} />
         </>

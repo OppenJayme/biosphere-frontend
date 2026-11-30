@@ -51,6 +51,9 @@ describe("invitationRequestSchema", () => {
       createdAt: "2026-11-29T00:00:00.000Z",
       canReview: false,
       canCancel: true,
+      bootstrap: false,
+      needsCheck: false,
+      canReconcile: false,
     });
     expect(result.success).toBe(true);
   });

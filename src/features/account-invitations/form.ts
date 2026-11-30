@@ -10,13 +10,21 @@ import { INVITATION_ROLES, type InvitationRole } from "./types";
 export const REVIEW_NOTE_MAX_LENGTH = 500;
 
 export type InvitationRequestValues = { email: string; fullName: string; role: InvitationRole };
+/** Shown whenever a change may have gone through but its result never came back. */
+export const UNCONFIRMED_RESULT =
+  "We couldn't confirm the result. Reload the invitation list and check its status before trying again.";
+export const UNCONFIRMED_REQUEST =
+  "We couldn't confirm whether your request was saved. Reload the invitation list and check for it before sending it again.";
+
 export type InvitationRequestState = {
   values: InvitationRequestValues;
   errors?: Partial<Record<InviteCuratorField, string>>;
   message?: string;
   success?: string;
+  /** The outcome is unknown: offer a reload instead of a retry. */
+  uncertain?: true;
 };
-export type InvitationReviewState = { message?: string; success?: string };
+export type InvitationReviewState = { message?: string; success?: string; uncertain?: true };
 
 export function emptyRequestValues(role: InvitationRole): InvitationRequestValues {
   return { email: "", fullName: "", role };

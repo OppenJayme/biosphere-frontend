@@ -7,8 +7,8 @@ import {
 } from "@/components/developer/CuratorAccountAdmin";
 import { InvitationRequestsPanel } from "@/components/invitations/InvitationRequestsPanel";
 import { StatCard } from "@/components/ui/StatCard";
-import { listInvitationRequests } from "@/features/account-invitations/api";
-import type { InvitationRequest } from "@/features/account-invitations/types";
+import { loadInvitationTable } from "@/features/account-invitations/api";
+import { otherPageParams, parseInvitationListQuery } from "@/features/account-invitations/types";
 import { listArExhibits, listCuratorAccounts } from "@/features/developer/api";
 import type { ArExhibit, CuratorAccount } from "@/features/developer/types";
 
@@ -32,11 +32,16 @@ function summarize(curators: CuratorAccount[] | null, exhibits: ArExhibit[] | nu
   };
 }
 
-export default async function DeveloperPage() {
-  const [curators, exhibits, requests] = await Promise.all([
+export default async function DeveloperPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const [curators, exhibits, invitationTable] = await Promise.all([
     listCuratorAccounts().catch((): CuratorAccount[] | null => null),
     listArExhibits().catch((): ArExhibit[] | null => null),
-    listInvitationRequests().catch((): InvitationRequest[] | null => null),
+    loadInvitationTable(parseInvitationListQuery(params)),
   ]);
   const stats = summarize(curators, exhibits);
 
@@ -72,7 +77,7 @@ export default async function DeveloperPage() {
         />
       </div>
 
-      <InvitationRequestsPanel requests={requests} />
+      <InvitationRequestsPanel table={invitationTable} basePath="/developer" params={otherPageParams(params)} />
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <CuratorAccountsPanel curators={curators} />
