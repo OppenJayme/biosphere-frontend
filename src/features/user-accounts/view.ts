@@ -34,7 +34,7 @@ export function initialsOf(name: string) {
 }
 
 /** Same account, same color on every render. */
-function avatarColor(id: string) {
+export function avatarColor(id: string) {
   let hash = 0;
   for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
   return AVATAR_COLORS[hash % AVATAR_COLORS.length];

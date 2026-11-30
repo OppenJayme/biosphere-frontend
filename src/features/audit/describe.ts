@@ -123,6 +123,12 @@ const PHRASES: Record<string, [past: string, base: string]> = {
   // Developer handover (REQ-4.1-09): the record is the outgoing curator.
   HAND_OVER_CURATOR: ["recorded a handover from {t} to a successor", "record a handover from {t} to a successor"],
   ONBOARD_CURATOR: ["set up {t} as a curator", "set up {t} as a curator"],
+  // Invitation approval (2026-11-29): the record is the request, not an account.
+  REQUEST_INVITATION: ["requested a new account invitation", "request a new account invitation"],
+  APPROVE_INVITATION: ["approved an account invitation", "approve an account invitation"],
+  REJECT_INVITATION: ["rejected an account invitation", "reject an account invitation"],
+  CANCEL_INVITATION: ["cancelled an account invitation request", "cancel an account invitation request"],
+  RECONCILE_INVITATION: ["checked the status of an account invitation", "check the status of an account invitation"],
   ONBOARDING_COMPLETED: ["finished setting up their account", "finish setting up their account"],
   PASSWORD_CHANGED: ["changed their password", "change their password"],
   PASSWORD_RECOVERY_REQUESTED: ["requested a password reset code", "request a password reset code"],
