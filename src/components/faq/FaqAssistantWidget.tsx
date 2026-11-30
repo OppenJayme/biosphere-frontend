@@ -204,7 +204,7 @@ export function FaqAssistantWidget() {
             kind: "answer",
             text: data.answer.answer,
             assisted: data.assisted,
-            sources: data.sources,
+            sources: data.assisted ? data.sources : [data.answer],
             related: data.related,
             redirect: data.redirect,
           }
@@ -213,7 +213,7 @@ export function FaqAssistantWidget() {
             from: "assistant",
             kind: data.outcome === "CLARIFICATION_NEEDED" ? "clarification" : "fallback",
             reviewQuestion: data.outcome === "NO_MATCH" ? question : undefined,
-            text: data.message ?? "Thanks for asking! I couldn't find enough information in the museum's FAQs to answer that confidently. Please send a General Inquiry so a curator can help.",
+            text: data.message ?? "I couldn't answer that question. Please try rephrasing it or send a General Inquiry.",
             related: data.related,
             redirect: data.redirect ?? (data.outcome === "CLARIFICATION_NEEDED" ? null : "GENERAL_INQUIRY"),
           };
@@ -525,9 +525,11 @@ function AssistantReply({
         )}
       </AssistantBubble>
       {/* Follow-ups appear once the reply has finished typing. */}
-      {done && message.assisted && message.sources && message.sources.length > 0 && (
+      {done && message.sources && message.sources.length > 0 && (
         <div className="pl-1">
-          <p className="mb-1.5 text-xs text-ink-muted">Based on (tap for the exact approved answer)</p>
+          <p className="mb-1.5 text-xs text-ink-muted">
+            {message.assisted ? "AI-reworded · Sources" : "FAQ source"}
+          </p>
           <QuestionChips questions={message.sources} disabled={disabled} onPick={onAsk} />
         </div>
       )}
