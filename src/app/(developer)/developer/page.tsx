@@ -5,7 +5,10 @@ import {
   CuratorHandoverPanel,
   InviteCuratorButton,
 } from "@/components/developer/CuratorAccountAdmin";
+import { InvitationRequestsPanel } from "@/components/invitations/InvitationRequestsPanel";
 import { StatCard } from "@/components/ui/StatCard";
+import { loadInvitationTable } from "@/features/account-invitations/api";
+import { otherPageParams, parseInvitationListQuery } from "@/features/account-invitations/types";
 import { listArExhibits, listCuratorAccounts } from "@/features/developer/api";
 import type { ArExhibit, CuratorAccount } from "@/features/developer/types";
 
@@ -29,10 +32,16 @@ function summarize(curators: CuratorAccount[] | null, exhibits: ArExhibit[] | nu
   };
 }
 
-export default async function DeveloperPage() {
-  const [curators, exhibits] = await Promise.all([
+export default async function DeveloperPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const [curators, exhibits, invitationTable] = await Promise.all([
     listCuratorAccounts().catch((): CuratorAccount[] | null => null),
     listArExhibits().catch((): ArExhibit[] | null => null),
+    loadInvitationTable(parseInvitationListQuery(params)),
   ]);
   const stats = summarize(curators, exhibits);
 
@@ -42,11 +51,11 @@ export default async function DeveloperPage() {
         <div>
           <h1 className="font-serif text-2xl font-semibold text-forest-800">Developer interface</h1>
           <p className="mt-1 max-w-3xl text-sm text-zinc-800">
-            Restricted technical functions only: provisioning curator accounts, formally authorized access changes,
+            Restricted technical functions only: requesting and approving account invitations, formally authorized access changes,
             and deploying approved AR assets. Every action here is recorded in the protected audit log.
           </p>
         </div>
-        <InviteCuratorButton curators={curators} />
+        <InviteCuratorButton bootstrapAvailable={invitationTable?.page.bootstrapAvailable ?? null} />
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -67,6 +76,8 @@ export default async function DeveloperPage() {
           icon="cube"
         />
       </div>
+
+      <InvitationRequestsPanel table={invitationTable} basePath="/developer" params={otherPageParams(params)} />
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <CuratorAccountsPanel curators={curators} />

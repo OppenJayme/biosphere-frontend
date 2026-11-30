@@ -17,9 +17,10 @@ import { FilterChips } from "@/components/ui/FilterChips";
 import { ModalButton } from "@/components/ui/ModalButton";
 import { TablePagination } from "@/components/ui/TablePagination";
 import { notify, reportActionDone, useResultToast } from "@/components/ui/toast";
+import { requestInvitationAction } from "@/features/account-invitations/actions";
+import { emptyRequestValues, type InvitationRequestState } from "@/features/account-invitations/form";
 import {
   handOverCuratorAction,
-  onboardCuratorAction,
   resendCuratorInviteAction,
   updateCuratorStatusAction,
 } from "@/features/developer/actions";
@@ -27,7 +28,6 @@ import {
   AUTHORIZATION_REASON_MAX_LENGTH,
   type CuratorHandoverFormState,
   type CuratorStatusFormState,
-  type OnboardFormState,
   type ResendInviteFormState,
 } from "@/features/developer/form";
 import type { CuratorAccount } from "@/features/developer/types";
@@ -83,20 +83,50 @@ function useModalSuccess<S>(state: S, succeeded: (state: S) => string | null) {
   }, [state]);
 }
 
-function OnboardCuratorForm({ hasActiveCurator }: { hasActiveCurator: boolean }) {
-  const [state, action, pending] = useActionState<OnboardFormState, FormData>(onboardCuratorAction, {
-    values: { email: "", fullName: "" },
+/**
+ * What the form says about review. The backend decides whether the one-time first-curator
+ * invitation is still available and reports it with the approvals list (bootstrapAvailable), so
+ * this wording never guesses from the curator list. null: the list could not be loaded.
+ */
+function reviewWording(bootstrapAvailable: boolean | null) {
+  if (bootstrapAvailable === true) {
+    return {
+      banner:
+        "This system has never had a curator, so one first-curator invitation is sent at once without review. Every later invitation, and any developer account, needs a curator's approval.",
+      confirm:
+        "A curator invitation is emailed now, because no curator exists to approve it. A developer account still needs a curator's approval.",
+    };
+  }
+  if (bootstrapAvailable === false) {
+    return {
+      banner: "A curator must approve this request before the invitation email is sent.",
+      confirm: "A curator must approve it. Nothing is emailed until they do.",
+    };
+  }
+  return {
+    banner:
+      "Whether this request needs a curator's approval could not be checked right now. The message after you send it says what happened.",
+    confirm: "The message after you send it says whether it was sent or is waiting for a curator's approval.",
+  };
+}
+
+/**
+ * The Developer requests a curator or developer account. A curator must approve it before the
+ * email is sent, except the single first-curator invitation of a system that never had a curator.
+ */
+function OnboardCuratorForm({ bootstrapAvailable }: { bootstrapAvailable: boolean | null }) {
+  const [state, action, pending] = useActionState<InvitationRequestState, FormData>(requestInvitationAction, {
+    values: emptyRequestValues("CURATOR"),
   });
   useModalSuccess(state, (next) => next.success ?? null);
+  const fieldError = state.errors ? Object.values(state.errors)[0] : undefined;
+  const wording = reviewWording(bootstrapAvailable);
 
   return (
     <>
-      {hasActiveCurator && (
-        <p className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950">
-          An active curator already exists. Only provision another account when the approved onboarding
-          procedure authorizes it.
-        </p>
-      )}
+      <p className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950">
+        {wording.banner}
+      </p>
       {/* key resets the uncontrolled inputs after a successful invite. */}
       <form key={state.success ?? "form"} action={action} className="grid gap-3 sm:grid-cols-2">
         <label className="text-xs font-medium text-zinc-700">
@@ -121,34 +151,40 @@ function OnboardCuratorForm({ hasActiveCurator }: { hasActiveCurator: boolean })
             className={inputClasses}
           />
         </label>
+        <label className="text-xs font-medium text-zinc-700 sm:col-span-2">
+          Role
+          <select name="role" defaultValue={state.values.role} className={inputClasses}>
+            <option value="CURATOR">Curator</option>
+            <option value="DEVELOPER">Developer</option>
+          </select>
+        </label>
         <div className="sm:col-span-2">
           <ConfirmButton
-            label="Send invitation"
-            question="Send this invitation?"
-            detail="An invitation email with a password-setup link is sent to the address you entered."
-            confirmLabel="Send invitation"
+            label="Request invitation"
+            question="Send this invitation request?"
+            detail={wording.confirm}
+            confirmLabel="Send request"
             pending={pending}
-            pendingLabel="Sending invitation…"
+            pendingLabel="Sending request…"
             className={primaryButtonClasses}
           />
-          <FormMessage message={state.message} />
+          <FormMessage message={state.message ?? fieldError} />
         </div>
       </form>
     </>
   );
 }
 
-/** Page-header button that opens the curator invitation form. */
-export function InviteCuratorButton({ curators }: { curators: CuratorAccount[] | null }) {
-  const hasActiveCurator = curators?.some((curator) => curatorState(curator) === "active") ?? false;
+/** Page-header button that opens the invitation request form. */
+export function InviteCuratorButton({ bootstrapAvailable }: { bootstrapAvailable: boolean | null }) {
   return (
     <ModalButton
-      label="Invite curator"
-      title="Invite a curator"
-      description="Sends a secure password-setup invitation. The curator sets their own password; no password is ever entered here."
+      label="Invite account"
+      title="Invite a curator or developer"
+      description="Requests a new account. After approval, a secure password-setup invitation is emailed. The person sets their own password; no password is ever entered here."
       className={primaryButtonClasses}
     >
-      <OnboardCuratorForm hasActiveCurator={hasActiveCurator} />
+      <OnboardCuratorForm bootstrapAvailable={bootstrapAvailable} />
     </ModalButton>
   );
 }

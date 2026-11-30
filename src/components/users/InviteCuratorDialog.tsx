@@ -1,6 +1,7 @@
 /**
- * "Invite curator" (REQ-4.1-07): an authorized curator starts a separate account for another
- * curator. The backend emails a password-setup link; no password is ever entered here.
+ * "Invite curator" (REQ-4.1-07): a curator requests a separate account for another curator.
+ * The request waits for the Developer's approval; only then does the backend create the account
+ * and email a password-setup link. No password is ever entered here.
  */
 
 "use client";
@@ -8,13 +9,11 @@
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { CloseIcon, PlusIcon } from "@/components/icons";
 import { PendingOverlay } from "@/components/ui/LoadingOverlay";
-import { inviteCuratorAction } from "@/features/user-accounts/actions";
-import {
-  EMPTY_INVITE_VALUES,
-  FULL_NAME_MAX_LENGTH,
-  type InviteCuratorState,
-} from "@/features/user-accounts/form";
+import { requestInvitationAction } from "@/features/account-invitations/actions";
+import { emptyRequestValues, type InvitationRequestState } from "@/features/account-invitations/form";
+import { FULL_NAME_MAX_LENGTH } from "@/features/user-accounts/form";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { PAGE_ACTION_PRIMARY } from "@/components/curator/PageHeader";
 
 const inputClasses =
   "mt-1 w-full rounded-lg border border-black/15 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-forest-700 focus:outline-none focus:ring-1 focus:ring-forest-700 aria-[invalid=true]:border-red-400";
@@ -40,8 +39,8 @@ function invalidProps(id: string, message?: string) {
 
 export function InviteCuratorDialog() {
   const [open, setOpen] = useState(false);
-  const [state, formAction, pending] = useActionState<InviteCuratorState, FormData>(inviteCuratorAction, {
-    values: EMPTY_INVITE_VALUES,
+  const [state, formAction, pending] = useActionState<InvitationRequestState, FormData>(requestInvitationAction, {
+    values: emptyRequestValues("CURATOR"),
   });
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -69,13 +68,13 @@ export function InviteCuratorDialog() {
         type="button"
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
-        className={primaryButtonClasses}
+        className={PAGE_ACTION_PRIMARY}
       >
         <PlusIcon className="h-4 w-4" />
         Invite curator
       </button>
 
-      <PendingOverlay pending={pending} label="Sending invitation…" />
+      <PendingOverlay pending={pending} label="Sending request…" />
 
       <dialog
         ref={dialogRef}
@@ -89,14 +88,16 @@ export function InviteCuratorDialog() {
         {open && (
           // key clears the uncontrolled inputs after a successful invitation.
           <form key={state.success ?? "invite"} action={formAction} noValidate className="space-y-4 p-6">
+            <input type="hidden" name="role" value="CURATOR" />
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 id={titleId} className="font-serif text-xl font-semibold text-forest-900">
                   Invite a curator
                 </h2>
                 <p className="mt-1 text-sm text-zinc-600">
-                  Creates a separate curator account and emails a secure password-setup link. The new
-                  curator sets their own password; it is never entered or sent here.
+                  Sends a request to the Developer. Once they approve it, a separate curator account is
+                  created and a secure password-setup link is emailed. The new curator sets their own
+                  password; it is never entered or sent here.
                 </p>
               </div>
               <button
@@ -164,12 +165,12 @@ export function InviteCuratorDialog() {
                 {state.success ? "Done" : "Cancel"}
               </button>
               <ConfirmButton
-                label="Send invitation"
-                question="Send this invitation?"
-                detail="An invitation email with a password-setup link is sent to the address you entered."
-                confirmLabel="Send invitation"
+                label="Request approval"
+                question="Send this invitation for approval?"
+                detail="The Developer must approve it. Nothing is emailed until they do."
+                confirmLabel="Send for approval"
                 pending={pending}
-                pendingLabel="Sending invitation…"
+                pendingLabel="Sending request…"
                 className={primaryButtonClasses}
               />
             </div>
