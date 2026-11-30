@@ -1,6 +1,6 @@
 /**
  * Public museum assistant (SRS 3.1.6, 4.11). Shows curator-approved answers, or, when the backend's
- * optional AI layer is on, AI wording that is labelled and names its approved sources. It always
+ * optional AI layer is on, AI wording with links to its approved sources. It always
  * discloses its limits and keeps a visible path to the General Inquiry form. The conversation and
  * up to four earlier questions stay in memory only; New chat clears them. A separate, feature-gated
  * form can submit one explicitly consented unanswered question, never the conversation.
@@ -35,7 +35,6 @@ import {
   fetchFaqSuggestions,
   isFaqFollowup,
   normalizeVisitorQuestion,
-  sameQuestion,
   type FaqAssistantRedirect,
   type PublicFaqQuestion,
 } from "@/features/faq/assistant";
@@ -47,7 +46,6 @@ type Message =
       from: "assistant";
       kind: "answer" | "clarification" | "fallback" | "error" | "chat";
       text: string;
-      answeredQuestion?: string;
       /** AI-assisted wording; `sources` are the approved FAQs it was based on. */
       assisted?: boolean;
       sources?: PublicFaqQuestion[];
@@ -205,10 +203,6 @@ export function FaqAssistantWidget() {
             from: "assistant",
             kind: "answer",
             text: data.answer.answer,
-            // Repeating the visitor's own question above the answer reads as clutter (panel
-            // feedback); it is shown only when a differently worded question matched another FAQ.
-            answeredQuestion:
-              data.assisted || sameQuestion(question, data.answer.question) ? undefined : data.answer.question,
             assisted: data.assisted,
             sources: data.sources,
             related: data.related,
@@ -219,7 +213,7 @@ export function FaqAssistantWidget() {
             from: "assistant",
             kind: data.outcome === "CLARIFICATION_NEEDED" ? "clarification" : "fallback",
             reviewQuestion: data.outcome === "NO_MATCH" ? question : undefined,
-            text: data.message ?? "No approved answer is available for that question.",
+            text: data.message ?? "Thanks for asking! I couldn't find enough information in the museum's FAQs to answer that confidently. Please send a General Inquiry so a curator can help.",
             related: data.related,
             redirect: data.redirect ?? (data.outcome === "CLARIFICATION_NEEDED" ? null : "GENERAL_INQUIRY"),
           };
@@ -510,12 +504,6 @@ function AssistantReply({
     <div className="space-y-2">
       <AssistantBubble>
         <span className="sr-only">Assistant: </span>
-        {message.assisted && (
-          <span className="mb-1 block text-xs font-semibold text-brand">AI-assisted wording from approved FAQs</span>
-        )}
-        {message.answeredQuestion && (
-          <span className="mb-1 block text-xs text-ink-muted">Answering &ldquo;{message.answeredQuestion}&rdquo;</span>
-        )}
         {/* The live region reads the full reply once; the typed copy is visual only. */}
         <span className="sr-only">{message.text}</span>
         <span aria-hidden="true" className={`whitespace-pre-wrap ${message.kind === "error" ? "text-ink-muted" : ""}`}>
