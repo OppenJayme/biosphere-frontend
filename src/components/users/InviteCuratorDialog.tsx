@@ -13,6 +13,7 @@ import { requestInvitationAction } from "@/features/account-invitations/actions"
 import { emptyRequestValues, type InvitationRequestState } from "@/features/account-invitations/form";
 import { FULL_NAME_MAX_LENGTH } from "@/features/user-accounts/form";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { RequiredMark, REQUIRED_FIELD_CLASS } from "@/components/ui/Field";
 import { PAGE_ACTION_PRIMARY } from "@/components/curator/PageHeader";
 
 const inputClasses =
@@ -46,7 +47,16 @@ export function InviteCuratorDialog() {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const fieldId = useId();
-  const errors = state.errors ?? {};
+  // Fields typed into since the last submit: their error (red border and message) clears
+  // as soon as the user starts fixing them. Tied to the state, so a new submit resets it.
+  const [edited, setEdited] = useState<{ state: InvitationRequestState; names: string[] }>({ state, names: [] });
+  const editedNames = edited.state === state ? edited.names : [];
+  const errors = Object.fromEntries(
+    Object.entries(state.errors ?? {}).filter(([name]) => !editedNames.includes(name)),
+  ) as NonNullable<InvitationRequestState["errors"]>;
+  const markEdited = (name: string) => {
+    if (!editedNames.includes(name)) setEdited({ state, names: [...editedNames, name] });
+  };
   const id = (name: string) => `${fieldId}-${name}`;
 
   useEffect(() => {
@@ -87,7 +97,16 @@ export function InviteCuratorDialog() {
       >
         {open && (
           // key clears the uncontrolled inputs after a successful invitation.
-          <form key={state.success ?? "invite"} action={formAction} noValidate className="space-y-4 p-6">
+          <form
+            key={state.success ?? "invite"}
+            action={formAction}
+            noValidate
+            onInput={(event) => {
+              const name = (event.target as HTMLInputElement).name;
+              if (name) markEdited(name);
+            }}
+            className="space-y-4 p-6"
+          >
             <input type="hidden" name="role" value="CURATOR" />
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -114,9 +133,10 @@ export function InviteCuratorDialog() {
               Only invite someone the museum&apos;s approved onboarding procedure authorizes as a curator.
             </p>
 
-            <div>
+            <div className={REQUIRED_FIELD_CLASS}>
               <label htmlFor={id("fullName")} className="text-xs font-medium text-zinc-700">
                 Full name
+                <RequiredMark />
               </label>
               <input
                 id={id("fullName")}
@@ -125,15 +145,17 @@ export function InviteCuratorDialog() {
                 maxLength={FULL_NAME_MAX_LENGTH}
                 autoComplete="off"
                 aria-required="true"
+                placeholder=" "
                 className={inputClasses}
                 {...invalidProps(id("fullName-error"), errors.fullName)}
               />
               <FieldMessage id={id("fullName-error")} message={errors.fullName} />
             </div>
 
-            <div>
+            <div className={REQUIRED_FIELD_CLASS}>
               <label htmlFor={id("email")} className="text-xs font-medium text-zinc-700">
                 Email address
+                <RequiredMark />
               </label>
               <input
                 id={id("email")}
@@ -143,6 +165,7 @@ export function InviteCuratorDialog() {
                 maxLength={255}
                 autoComplete="off"
                 aria-required="true"
+                placeholder=" "
                 className={inputClasses}
                 {...invalidProps(id("email-error"), errors.email)}
               />

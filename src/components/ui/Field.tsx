@@ -21,10 +21,30 @@ export function FieldError({ id, children }: { id: string; children: ReactNode }
   );
 }
 
+/**
+ * Opts a field into the required-field highlight in globals.css: put it on an element that holds
+ * both the control and its RequiredMark (a label or wrapper). While the control is empty it has a
+ * red border and the asterisk shows; once filled, both go away. A text input or textarea needs a
+ * placeholder (" " is enough) for CSS to see that it is empty.
+ */
+export const REQUIRED_FIELD_CLASS = "field-required";
+
+/** The red asterisk after a required field's label. Hidden from screen readers, which already
+ * announce the control's `required` or `aria-required`. Inside a REQUIRED_FIELD_CLASS element it
+ * only shows while the field is empty. */
+export function RequiredMark() {
+  return (
+    <span aria-hidden="true" className="required-mark ml-0.5 font-semibold text-red-600">
+      *
+    </span>
+  );
+}
+
 export function Field({
   label,
   htmlFor,
   optional = false,
+  required = false,
   error,
   children,
 }: {
@@ -32,13 +52,16 @@ export function Field({
   htmlFor: string;
   /** Marks the label "(optional)" so required fields don't each need an asterisk. */
   optional?: boolean;
+  /** Adds a red asterisk and the required-field highlight (see REQUIRED_FIELD_CLASS). */
+  required?: boolean;
   error?: string;
   children: ReactNode;
 }) {
   return (
-    <div>
+    <div className={required ? REQUIRED_FIELD_CLASS : undefined}>
       <label htmlFor={htmlFor} className="block text-xs font-medium text-ink-muted">
         {label}
+        {required && <RequiredMark />}
         {optional && <span className="font-normal text-ink-muted/80"> (optional)</span>}
       </label>
       {children}

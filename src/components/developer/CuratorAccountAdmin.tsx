@@ -14,6 +14,7 @@ import { Panel } from "@/components/dashboard/Panel";
 import { SearchIcon } from "@/components/icons";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { FilterChips } from "@/components/ui/FilterChips";
+import { RequiredMark, REQUIRED_FIELD_CLASS } from "@/components/ui/Field";
 import { ModalButton } from "@/components/ui/ModalButton";
 import { TablePagination } from "@/components/ui/TablePagination";
 import { notify, reportActionDone, useResultToast } from "@/components/ui/toast";
@@ -129,24 +130,28 @@ function OnboardCuratorForm({ bootstrapAvailable }: { bootstrapAvailable: boolea
       </p>
       {/* key resets the uncontrolled inputs after a successful invite. */}
       <form key={state.success ?? "form"} action={action} className="grid gap-3 sm:grid-cols-2">
-        <label className="text-xs font-medium text-zinc-700">
+        <label className={`text-xs font-medium text-zinc-700 ${REQUIRED_FIELD_CLASS}`}>
           Full name
+          <RequiredMark />
           <input
             name="fullName"
             defaultValue={state.values.fullName}
             required
+            placeholder=" "
             maxLength={255}
             autoComplete="off"
             className={inputClasses}
           />
         </label>
-        <label className="text-xs font-medium text-zinc-700">
+        <label className={`text-xs font-medium text-zinc-700 ${REQUIRED_FIELD_CLASS}`}>
           Email address
+          <RequiredMark />
           <input
             name="email"
             type="email"
             defaultValue={state.values.email}
             required
+            placeholder=" "
             autoComplete="off"
             className={inputClasses}
           />
@@ -243,10 +248,11 @@ function CuratorStatusForm({ curator }: { curator: CuratorAccount }) {
   );
 
   return (
-    <form action={formAction} className="space-y-2">
+    <form action={formAction} className={`space-y-2 ${REQUIRED_FIELD_CLASS}`}>
       <input type="hidden" name="status" value={deactivating ? "INACTIVE" : "ACTIVE"} />
       <label htmlFor={reasonId} className="block text-xs font-medium text-zinc-700">
-        Formal authorization (required)
+        Formal authorization
+        <RequiredMark />
       </label>
       <textarea
         id={reasonId}
@@ -264,8 +270,8 @@ function CuratorStatusForm({ curator }: { curator: CuratorAccount }) {
         question={deactivating ? `Deactivate ${curator.fullName}?` : `Activate ${curator.fullName}?`}
         detail={
           deactivating
-            ? "This curator will no longer be able to sign in. The authorization note is recorded in the audit log."
-            : "This curator will be able to sign in again. The authorization note is recorded in the audit log."
+            ? "This curator will no longer be able to sign in. The authorization note is emailed to them and recorded in the audit log."
+            : "This curator will be able to sign in again. The authorization note is emailed to them and recorded in the audit log."
         }
         confirmLabel={deactivating ? "Yes, deactivate" : "Yes, activate"}
         tone={deactivating ? "danger" : "default"}
@@ -294,7 +300,7 @@ function CuratorStatusControl({
     <ModalButton
       label={deactivating ? "Deactivate" : "Activate"}
       title={deactivating ? `Deactivate ${curator.fullName}` : `Activate ${curator.fullName}`}
-      description="Change access only when a formal authorization exists. It is recorded with the change."
+      description="Change access only when a formal authorization exists. It is emailed to the curator and recorded with the change."
       onOpenChange={onOpenChange}
       className={
         deactivating
@@ -332,7 +338,9 @@ export function CuratorAccountsPanel({ curators }: { curators: CuratorAccount[] 
       (curator) =>
         curator.id === openId ||
         ((filter === "all" || curatorState(curator) === filter) &&
-          (!needle || curator.fullName.toLowerCase().includes(needle))),
+          (!needle ||
+            curator.fullName.toLowerCase().includes(needle) ||
+            (curator.email?.toLowerCase().includes(needle) ?? false))),
     );
   }, [curators, filter, query, openId]);
 
@@ -360,7 +368,7 @@ export function CuratorAccountsPanel({ curators }: { curators: CuratorAccount[] 
         <>
           <div className="flex flex-col gap-3">
             <label className="relative block">
-              <span className="sr-only">Search curators by name</span>
+              <span className="sr-only">Search curators by name or email</span>
               <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
               <input
                 type="search"
@@ -369,7 +377,7 @@ export function CuratorAccountsPanel({ curators }: { curators: CuratorAccount[] 
                   setQuery(event.target.value);
                   setPage(1);
                 }}
-                placeholder="Search by name"
+                placeholder="Search by name or email"
                 className="w-full rounded-lg border border-black/15 bg-white py-2 pl-9 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-forest-700 focus:outline-none focus:ring-1 focus:ring-forest-700"
               />
             </label>
@@ -390,10 +398,11 @@ export function CuratorAccountsPanel({ curators }: { curators: CuratorAccount[] 
             </p>
           ) : (
             <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[32rem] text-left text-sm">
+              <table className="w-full min-w-[44rem] text-left text-sm">
                 <thead className="border-b border-black/10 text-xs uppercase tracking-wide text-zinc-500">
                   <tr>
                     <th scope="col" className="py-2 pr-3 font-semibold">Curator</th>
+                    <th scope="col" className="px-3 py-2 font-semibold">Email</th>
                     <th scope="col" className="px-3 py-2 font-semibold">Status</th>
                     <th scope="col" className="px-3 py-2 font-semibold">Created</th>
                     <th scope="col" className="py-2 pl-3 text-right font-semibold">
@@ -408,6 +417,9 @@ export function CuratorAccountsPanel({ curators }: { curators: CuratorAccount[] 
                     <tr key={curator.id}>
                       <td className="max-w-56 truncate py-2.5 pr-3 font-medium text-zinc-900" title={curator.fullName}>
                         {curator.fullName}
+                      </td>
+                      <td className="max-w-64 truncate px-3 py-2.5 text-zinc-600" title={curator.email ?? undefined}>
+                        {curator.email ?? <span className="text-zinc-400">No email</span>}
                       </td>
                       <td className="px-3 py-2.5">
                         <StatusBadge curator={curator} />
@@ -468,8 +480,9 @@ function CuratorHandoverForm({ curators }: { curators: CuratorAccount[] }) {
   return (
     // key resets the form after a successful handover.
     <form key={state.success ?? "handover"} action={action} className="grid gap-3 sm:grid-cols-2">
-      <label className="text-xs font-medium text-zinc-700">
+      <label className={`text-xs font-medium text-zinc-700 ${REQUIRED_FIELD_CLASS}`}>
         Curator who is leaving
+        <RequiredMark />
         <select name="outgoingCuratorId" defaultValue="" aria-required="true" className={inputClasses}>
           <option value="" disabled>
             Choose a curator
@@ -481,8 +494,9 @@ function CuratorHandoverForm({ curators }: { curators: CuratorAccount[] }) {
           ))}
         </select>
       </label>
-      <label className="text-xs font-medium text-zinc-700">
+      <label className={`text-xs font-medium text-zinc-700 ${REQUIRED_FIELD_CLASS}`}>
         Successor
+        <RequiredMark />
         <select name="successorCuratorId" defaultValue="" aria-required="true" className={inputClasses}>
           <option value="" disabled>
             Choose the successor
@@ -494,9 +508,10 @@ function CuratorHandoverForm({ curators }: { curators: CuratorAccount[] }) {
           ))}
         </select>
       </label>
-      <div className="sm:col-span-2">
+      <div className={`sm:col-span-2 ${REQUIRED_FIELD_CLASS}`}>
         <label htmlFor={reasonId} className="block text-xs font-medium text-zinc-700">
-          Formal authorization (required)
+          Formal authorization
+          <RequiredMark />
         </label>
         <textarea
           id={reasonId}
@@ -514,7 +529,7 @@ function CuratorHandoverForm({ curators }: { curators: CuratorAccount[] }) {
         <ConfirmButton
           label="Record handover"
           question="Record this curator handover?"
-          detail="The leaving curator will no longer be able to sign in. Their account is kept, and the authorization note is recorded in the audit log."
+          detail="The leaving curator will no longer be able to sign in. Their account is kept, and the authorization note is emailed to them and recorded in the audit log."
           confirmLabel="Yes, hand over"
           tone="danger"
           pending={pending}

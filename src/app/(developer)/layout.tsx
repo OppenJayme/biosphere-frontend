@@ -4,9 +4,9 @@ import { redirect } from "next/navigation";
 import { Geist, Playfair_Display } from "next/font/google";
 import Link from "next/link";
 import { InactivityGuard } from "@/components/auth/InactivityGuard";
+import { DeveloperChrome } from "@/components/developer/DeveloperChrome";
 import { AppToaster } from "@/components/ui/toast";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
-import { LogoMark } from "@/components/layout/LogoMark";
 import { signOut } from "@/features/auth/actions";
 import { getDeveloperAccess } from "@/features/developer/session";
 import "../globals.css";
@@ -30,8 +30,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// Deliberately no sidebar or links into curator modules: the Developer interface exposes
-// only curator-account controls and AR deployment (REQ-4.2-08).
+// The sidebar holds only the Developer's own sections (DeveloperChrome); there are no links into
+// curator modules (REQ-4.2-08).
 export default async function DeveloperLayout({ children }: { children: ReactNode }) {
   const access = await getDeveloperAccess();
   if (access.state === "signed-out") redirect("/login?from=/developer");
@@ -45,16 +45,9 @@ export default async function DeveloperLayout({ children }: { children: ReactNod
       <body className="min-h-full bg-workspace font-sans text-zinc-900">
         <InactivityGuard />
         <AppToaster />
-        <header className="border-b border-black/10 bg-white">
-          <div className="flex w-full flex-wrap items-center justify-between gap-3 px-5 py-3 lg:px-8">
-            <div className="flex items-center gap-3">
-              <LogoMark className="h-9 w-9" />
-              <div>
-                <p className="font-serif text-base font-semibold text-forest-800">BioSphere</p>
-                <p className="text-xs text-zinc-500">Restricted Developer Interface</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
+        <DeveloperChrome
+          account={
+            <>
               {access.state === "developer" && (
                 <p className="text-right text-xs">
                   <span className="block font-semibold text-zinc-900">{access.profile.fullName}</span>
@@ -77,11 +70,9 @@ export default async function DeveloperLayout({ children }: { children: ReactNod
                   className="rounded-lg border border-zinc-400 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700"
                 />
               </form>
-            </div>
-          </div>
-        </header>
-
-        <main className="w-full px-5 py-6 lg:px-8">
+            </>
+          }
+        >
           {access.state === "developer" ? (
             children
           ) : (
@@ -89,7 +80,7 @@ export default async function DeveloperLayout({ children }: { children: ReactNod
               Your account could not be verified with the BioSphere backend. Reload the page or try again later.
             </p>
           )}
-        </main>
+        </DeveloperChrome>
       </body>
     </html>
   );

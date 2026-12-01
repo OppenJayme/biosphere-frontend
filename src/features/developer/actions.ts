@@ -2,7 +2,7 @@
 
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateDeveloperPages } from "@/features/developer/revalidate";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { ApiError } from "@/lib/api-client";
@@ -109,7 +109,7 @@ export async function resendCuratorInviteAction(
     return { message: developerError(error, "resend") };
   }
 
-  revalidatePath("/developer");
+  revalidateDeveloperPages();
   return { success: "A new password-setup link was sent. Earlier links no longer work." };
 }
 
@@ -133,7 +133,7 @@ export async function updateCuratorStatusAction(
     return { message: developerError(error, "status") };
   }
 
-  revalidatePath("/developer");
+  revalidateDeveloperPages();
   return {};
 }
 
@@ -155,7 +155,7 @@ export async function handOverCuratorAction(
     return { message: developerError(error, "handover") };
   }
 
-  revalidatePath("/developer");
+  revalidateDeveloperPages();
   return {
     success: `Handover recorded. ${result.outgoing.fullName} can no longer sign in, and ${result.successor.fullName} continues as curator.`,
   };
@@ -184,7 +184,7 @@ export async function activateArAssetAction(
     return { message: developerError(error, "activate") };
   }
 
-  revalidatePath("/developer");
+  revalidateDeveloperPages();
   return {};
 }
 
@@ -206,7 +206,7 @@ export async function deactivateArAssetAction(
     return { message: developerError(error, "deactivate") };
   }
 
-  revalidatePath("/developer");
+  revalidateDeveloperPages();
   return {};
 }
 
@@ -228,6 +228,6 @@ export async function removeArAssetAction(
     return { message: developerError(error, "remove") };
   }
 
-  revalidatePath("/developer");
+  revalidateDeveloperPages();
   return {};
 }

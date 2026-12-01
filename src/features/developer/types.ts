@@ -14,6 +14,8 @@ export const curatorAccountSchema = z.object({
   id: z.uuid(),
   authUserId: z.uuid(),
   fullName: z.string().min(1),
+  /** Sign-in email from the auth user; optional so an older backend still parses. */
+  email: z.string().nullable().optional(),
   role: z.literal("CURATOR"),
   status: z.enum(ACCOUNT_STATUSES),
   /** False until the invited curator sets a password; status stays ACTIVE meanwhile. */

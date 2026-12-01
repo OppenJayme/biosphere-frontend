@@ -14,6 +14,8 @@ export const metadata: Metadata = {
 const ERROR_MESSAGES: Record<string, string> = {
   invalid_email: "Enter a valid email address.",
   session_expired: "That reset step expired. Request a new code.",
+  account_inactive:
+    "You cannot reset your password because your account has been deactivated. Please contact the Department.",
 };
 
 export default async function ForgotPasswordPage({
@@ -42,13 +44,14 @@ export default async function ForgotPasswordPage({
           </p>
         )}
 
-        <Field label="Email Address" htmlFor="email">
+        <Field label="Email Address" htmlFor="email" required>
           <IconInput
             id="email"
             name="email"
             type="email"
             autoComplete="email"
             required
+            placeholder=" "
             icon={<MailIcon className="h-4 w-4" />}
           />
         </Field>

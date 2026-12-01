@@ -13,6 +13,7 @@ import { Panel } from "@/components/dashboard/Panel";
 import { CubeIcon, SearchIcon } from "@/components/icons";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { FilterChips } from "@/components/ui/FilterChips";
+import { RequiredMark, REQUIRED_FIELD_CLASS } from "@/components/ui/Field";
 import { ModalButton } from "@/components/ui/ModalButton";
 import { TablePagination } from "@/components/ui/TablePagination";
 import { ModelFilePreview } from "./ModelFilePreview";
@@ -151,8 +152,9 @@ function FormatSelect({
   onChange?: (format: ArModelFormat) => void;
 }) {
   return (
-    <label className="text-xs font-medium text-zinc-700">
+    <label className={`text-xs font-medium text-zinc-700 ${REQUIRED_FIELD_CLASS}`}>
       Model format
+      <RequiredMark />
       <select
         name="modelFormat"
         required
@@ -174,9 +176,10 @@ function FormatSelect({
 function AuthorizationField({ disabled, hint }: { disabled: boolean; hint: string }) {
   const id = useId();
   return (
-    <div>
+    <div className={REQUIRED_FIELD_CLASS}>
       <label htmlFor={id} className="block text-xs font-medium text-zinc-700">
-        Curator authorization (required)
+        Curator authorization
+        <RequiredMark />
       </label>
       <textarea
         id={id}
@@ -273,8 +276,9 @@ function UploadForm({ exhibit }: { exhibit: ArExhibit }) {
       className="grid gap-3 sm:grid-cols-2"
     >
       <input type="hidden" name="exhibitId" value={exhibit.id} />
-      <label className="text-xs font-medium text-zinc-700">
+      <label className={`text-xs font-medium text-zinc-700 ${REQUIRED_FIELD_CLASS}`}>
         Model format
+        <RequiredMark />
         <select
           name="modelFormat"
           required
@@ -290,8 +294,9 @@ function UploadForm({ exhibit }: { exhibit: ArExhibit }) {
           ))}
         </select>
       </label>
-      <label className="text-xs font-medium text-zinc-700">
+      <label className={`text-xs font-medium text-zinc-700 ${REQUIRED_FIELD_CLASS}`}>
         Model file
+        <RequiredMark />
         <input
           type="file"
           name="file"
@@ -434,8 +439,9 @@ function ReplaceControl({ asset }: { asset: ArAsset }) {
       <form onSubmit={submit} onReset={() => setFile(null)} className="mt-2 grid gap-2">
         <input type="hidden" name="assetId" value={asset.id} />
         <FormatSelect disabled={pending} />
-        <label className="text-xs font-medium text-zinc-700">
+        <label className={`text-xs font-medium text-zinc-700 ${REQUIRED_FIELD_CLASS}`}>
           Replacement file
+          <RequiredMark />
           <input
             type="file"
             name="file"
