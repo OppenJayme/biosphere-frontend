@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import {
   createProvenanceAction,
   updateProvenanceAction,
@@ -19,6 +19,8 @@ import {
 } from "@/features/specimens/field-options";
 import { OptionField } from "./OptionField";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { UnsavedChangesGuard } from "@/components/ui/UnsavedChangesGuard";
+import { RequiredMark } from "@/components/ui/RequiredMark";
 
 type SpecimenProvenanceFormProps = {
   specimenId: string;
@@ -79,11 +81,13 @@ export function SpecimenProvenanceForm({
   const [state, formAction, pending] = useActionState(action, {
     values: initialValues,
   });
+  const formRef = useRef<HTMLFormElement>(null);
   // Narrows the method suggestions to the chosen preservation type.
   const [preservationType, setPreservationType] = useState(state.values.preservationType);
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form ref={formRef} action={formAction} className="space-y-6">
+      <UnsavedChangesGuard formRef={formRef} pending={pending} />
       <div className="rounded-xl border border-black/10 bg-white p-5 sm:p-6">
         <div className="mb-5 border-b border-black/5 pb-4">
           <h2 className="text-base font-semibold text-zinc-900">
@@ -122,6 +126,7 @@ export function SpecimenProvenanceForm({
           <div>
             <label htmlFor="collectionDate" className="block text-xs font-medium text-zinc-700">
               Collection date
+              <RequiredMark srText="needed to catalog" />
             </label>
             <input
               id="collectionDate"
@@ -145,6 +150,7 @@ export function SpecimenProvenanceForm({
                 <div key={field.name}>
                   <label htmlFor={field.name} className="block text-xs font-medium text-zinc-700">
                     {field.label}
+                    <RequiredMark srText="needed to catalog" />
                   </label>
                   <OptionField
                     id={field.name}
@@ -167,6 +173,7 @@ export function SpecimenProvenanceForm({
               <div key={field.name}>
                 <label htmlFor={field.name} className="block text-xs font-medium text-zinc-700">
                   {field.label}
+                  {methodField && <RequiredMark srText="needed to catalog" />}
                 </label>
                 <input
                   id={field.name}

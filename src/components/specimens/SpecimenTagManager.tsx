@@ -15,6 +15,7 @@ import {
 } from "@/features/specimens/tag-actions";
 import type { DetachTagState, TagFormState } from "@/features/specimens/tag-form";
 import type { SpecimenTag } from "@/features/specimens/types";
+import { RequiredMark } from "@/components/ui/RequiredMark";
 
 type SpecimenTagManagerProps = {
   specimenId: string;
@@ -85,6 +86,7 @@ function TagRow({
         <form action={formAction} className="flex flex-wrap items-end gap-2">
           <label className="min-w-56 flex-1 text-xs font-medium text-zinc-700">
             Change “{tag.name}” to
+            <RequiredMark />
             <input
               type="text"
               name="tagName"
@@ -235,6 +237,7 @@ export function SpecimenTagManager({
           <form action={formAction} className="mt-4 flex flex-wrap items-start gap-3">
             <label className="min-w-64 flex-1 text-xs font-medium text-zinc-700">
               Tag name
+              <RequiredMark />
               <input
                 ref={tagInputRef}
                 type="text"

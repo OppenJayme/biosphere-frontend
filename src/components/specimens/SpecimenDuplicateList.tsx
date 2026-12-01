@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DUPLICATE_FIELD_LABELS, duplicateLabel } from "@/features/specimens/duplicates";
+import { DUPLICATE_FIELD_LABELS, duplicateLabel, plainDuplicateMessage } from "@/features/specimens/duplicates";
 import type { PossibleDuplicate } from "@/features/specimens/types";
 
 function fieldList(fields: PossibleDuplicate["matchedFields"]) {
@@ -38,7 +38,7 @@ export function SpecimenDuplicateList({ duplicates }: { duplicates: PossibleDupl
               </span>
             </span>
           </div>
-          <p className="mt-1 text-zinc-700">{duplicate.message}</p>
+          <p className="mt-1 text-zinc-700">{plainDuplicateMessage(duplicate)}</p>
           {duplicate.matchedFields.length > 0 && (
             <p className="mt-1 text-xs text-zinc-600">
               Matches: {fieldList(duplicate.matchedFields)}

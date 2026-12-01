@@ -5,6 +5,7 @@ import { Geist, Playfair_Display } from "next/font/google";
 import { InactivityGuard } from "@/components/auth/InactivityGuard";
 import { CuratorChrome } from "@/components/curator/CuratorChrome";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { RequiredFieldWatcher } from "@/components/ui/RequiredFieldWatcher";
 import { LogoMark } from "@/components/layout/LogoMark";
 import { PwaRegistration } from "@/components/pwa/PwaRegistration";
 import { signOut } from "@/features/auth/actions";
@@ -54,6 +55,7 @@ export default async function CuratorLayout({ children }: { children: ReactNode 
       <body className="min-h-full bg-workspace font-sans text-zinc-900">
         <PwaRegistration />
         <InactivityGuard />
+        <RequiredFieldWatcher />
         {/* Fail closed: without a verified CURATOR role, render no curator navigation or pages. */}
         {profile?.role === "CURATOR" ? (
           <CuratorChrome ownerId={user.id} profile={profile}>

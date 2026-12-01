@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import {
   createTaxonomyAction,
   updateTaxonomyAction,
@@ -22,6 +22,8 @@ import {
 } from "@/features/specimens/field-options";
 import { OptionField } from "./OptionField";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { UnsavedChangesGuard } from "@/components/ui/UnsavedChangesGuard";
+import { RequiredMark } from "@/components/ui/RequiredMark";
 
 type SpecimenTaxonomyFormProps = {
   specimenId: string;
@@ -90,6 +92,7 @@ export function SpecimenTaxonomyForm({
       ? createTaxonomyAction.bind(null, specimenId)
       : updateTaxonomyAction.bind(null, specimenId);
   const [state, formAction, pending] = useActionState(action, { values: initialValues });
+  const formRef = useRef<HTMLFormElement>(null);
   // Phylum suggestions follow the kingdom, and class suggestions follow the phylum. Both stay
   // typed fields, so any value can still be entered.
   const [kingdom, setKingdom] = useState(initialValues.kingdom);
@@ -100,7 +103,8 @@ export function SpecimenTaxonomyForm({
   };
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form ref={formRef} action={formAction} className="space-y-6">
+      <UnsavedChangesGuard formRef={formRef} pending={pending} />
       <div className="rounded-xl border border-black/10 bg-white p-5 sm:p-6">
         <div className="mb-5 border-b border-black/5 pb-4">
           <h2 className="text-base font-semibold text-zinc-900">
@@ -121,6 +125,7 @@ export function SpecimenTaxonomyForm({
               <div key={field.name} className={field.wide ? "sm:col-span-2" : undefined}>
                 <label htmlFor={field.name} className="block text-xs font-medium text-zinc-700">
                   {field.label}
+                  {field.name === "kingdom" && <RequiredMark srText="needed to catalog" />}
                 </label>
                 {field.options ? (
                   <OptionField

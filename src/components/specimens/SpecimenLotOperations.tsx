@@ -6,9 +6,10 @@
 
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { ConditionField } from "@/components/specimens/ConditionField";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { UnsavedChangesGuard, confirmLeave } from "@/components/ui/UnsavedChangesGuard";
 import {
   adjustSpecimenLotQuantityAction,
   changeSpecimenLotConditionAction,
@@ -29,6 +30,7 @@ import {
   type MoveLotFormState,
 } from "@/features/specimen-lots/operations";
 import type { QuantityAdjustmentType, StorageUnitOption } from "@/features/specimen-lots/types";
+import { RequiredMark } from "@/components/ui/RequiredMark";
 
 const inputClasses =
   "mt-1.5 w-full rounded-lg border border-black/15 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-forest-700 focus:outline-none focus:ring-1 focus:ring-forest-700 disabled:cursor-not-allowed disabled:bg-zinc-100";
@@ -89,7 +91,7 @@ function QuantityField({
   return (
     <div>
       <label htmlFor={id} className="block text-xs font-medium text-zinc-700">
-        {label} <span aria-hidden="true">*</span>
+        {label} <RequiredMark />
       </label>
       <input
         id={id}
@@ -153,10 +155,12 @@ function MoveLotForm({
     moveSpecimenLotAction.bind(null, lot),
     { values: emptyMoveLotValues(lot.quantity) },
   );
+  const formRef = useRef<HTMLFormElement>(null);
   const destinations = storageUnits.filter((unit) => unit.id !== lot.storageUnitId);
 
   return (
-    <form action={formAction} className="space-y-5">
+    <form ref={formRef} action={formAction} className="space-y-5">
+      <UnsavedChangesGuard formRef={formRef} pending={pending} />
       <p className="text-sm leading-6 text-zinc-600">
         Move all or part of this lot to another storage location. The specimen total does not
         change. Moving into a location that already holds this condition merges into that lot.
@@ -169,7 +173,7 @@ function MoveLotForm({
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <label htmlFor="move-target" className="block text-xs font-medium text-zinc-700">
-            Destination storage location <span aria-hidden="true">*</span>
+            Destination storage location <RequiredMark />
           </label>
           <select
             id="move-target"
@@ -227,9 +231,11 @@ function ChangeConditionForm({ lot }: { lot: LotSnapshot }) {
     changeSpecimenLotConditionAction.bind(null, lot),
     { values: emptyChangeConditionValues(lot.quantity) },
   );
+  const formRef = useRef<HTMLFormElement>(null);
 
   return (
-    <form action={formAction} className="space-y-5">
+    <form ref={formRef} action={formAction} className="space-y-5">
+      <UnsavedChangesGuard formRef={formRef} pending={pending} />
       <p className="text-sm leading-6 text-zinc-600">
         Reclassify all or part of this lot. The specimens stay in the same location and the total
         does not change. Current condition: <span className="font-medium">{lot.conditionClass}</span>.
@@ -237,7 +243,7 @@ function ChangeConditionForm({ lot }: { lot: LotSnapshot }) {
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="condition-target" className="block text-xs font-medium text-zinc-700">
-            New condition <span aria-hidden="true">*</span>
+            New condition <RequiredMark />
           </label>
           <ConditionField
             key={state.values.targetConditionClass}
@@ -288,13 +294,15 @@ function AdjustQuantityForm({ lot }: { lot: LotSnapshot }) {
     adjustSpecimenLotQuantityAction.bind(null, lot),
     { values: EMPTY_ADJUST_QUANTITY_VALUES },
   );
+  const formRef = useRef<HTMLFormElement>(null);
   const [type, setType] = useState(state.values.adjustmentType);
   const direction = type ? adjustmentDirection(type as QuantityAdjustmentType) : null;
 
   // Submitted from the confirm dialog, where native validation bubbles would be hidden behind
   // the modal; the action validates and returns field errors instead.
   return (
-    <form action={formAction} noValidate className="space-y-5">
+    <form ref={formRef} action={formAction} noValidate className="space-y-5">
+      <UnsavedChangesGuard formRef={formRef} pending={pending} />
       <p className="text-sm leading-6 text-zinc-600">
         Record an authorized change to the physical count of this lot (current quantity{" "}
         <span className="font-medium">{lot.quantity}</span>). Use Move for internal relocation;
@@ -303,7 +311,7 @@ function AdjustQuantityForm({ lot }: { lot: LotSnapshot }) {
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="adjust-type" className="block text-xs font-medium text-zinc-700">
-            Adjustment type <span aria-hidden="true">*</span>
+            Adjustment type <RequiredMark />
           </label>
           <select
             id="adjust-type"
@@ -333,7 +341,7 @@ function AdjustQuantityForm({ lot }: { lot: LotSnapshot }) {
         {direction === "either" && (
           <fieldset>
             <legend className="block text-xs font-medium text-zinc-700">
-              Correction direction <span aria-hidden="true">*</span>
+              Correction direction <RequiredMark />
             </legend>
             <div className="mt-2.5 flex gap-4 text-sm text-zinc-800">
               <label className="flex items-center gap-2">
@@ -373,7 +381,7 @@ function AdjustQuantityForm({ lot }: { lot: LotSnapshot }) {
 
         <div className="sm:col-span-2">
           <label htmlFor="adjust-reason" className="block text-xs font-medium text-zinc-700">
-            Reason <span aria-hidden="true">*</span>
+            Reason <RequiredMark />
           </label>
           <textarea
             id="adjust-reason"
@@ -411,9 +419,11 @@ function LotNotesForm({ lot }: { lot: LotSnapshot }) {
     updateSpecimenLotNotesAction.bind(null, lot),
     { values: { storageNotes: lot.storageNotes ?? "" } },
   );
+  const formRef = useRef<HTMLFormElement>(null);
 
   return (
-    <form action={formAction} className="space-y-5">
+    <form ref={formRef} action={formAction} className="space-y-5">
+      <UnsavedChangesGuard formRef={formRef} pending={pending} />
       <p className="text-sm leading-6 text-zinc-600">
         Placement or handling notes for this lot. Clearing the field removes the notes.
       </p>
@@ -474,7 +484,9 @@ export function SpecimenLotOperations({
             id={`lot-tab-${item.id}`}
             aria-selected={tab === item.id}
             aria-controls={`lot-panel-${item.id}`}
-            onClick={() => setTab(item.id)}
+            onClick={() => {
+              if (item.id !== tab) confirmLeave(() => setTab(item.id));
+            }}
             className={
               tab === item.id
                 ? "rounded-lg bg-forest-700 px-3 py-2 text-xs font-semibold text-white"
