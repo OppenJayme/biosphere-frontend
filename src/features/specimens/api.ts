@@ -31,7 +31,7 @@ import {
   type SpecimenListQuery,
   type SpecimenSummary,
 } from "./types";
-import { accessionNumberAvailabilitySchema } from "./accession";
+import { accessionNumberAvailabilitySchema, nextAccessionNumberSchema } from "./accession";
 import type { DuplicateCheckInput } from "./duplicates";
 import type { SpecimenMutationInput } from "./form";
 import type { ProvenanceMutationInput } from "./provenance-form";
@@ -731,4 +731,17 @@ export async function checkAccessionNumber(accessionNumber: string, excludeSpeci
   }
 
   return result.data;
+}
+
+/** The next generated accession number, previewed for "Assign automatically". Not reserved. */
+export async function previewNextAccessionNumber() {
+  const response = await apiFetch<unknown>("/specimens/next-accession-number", {
+    method: "GET",
+    cache: "no-store",
+  });
+  const result = nextAccessionNumberSchema.safeParse(response);
+  if (!result.success) {
+    throw new Error("The backend returned an invalid next accession number.");
+  }
+  return result.data.accessionNumber;
 }

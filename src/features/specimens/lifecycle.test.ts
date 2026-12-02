@@ -6,7 +6,9 @@ import { describe, expect, it } from "vitest";
 import {
   archiveBlockReason,
   catalogedEditGuardMessage,
+  missingRequirementLabel,
   publicDisplayCommand,
+  requirementLabel,
 } from "./lifecycle";
 
 describe("specimen lifecycle presentation rules", () => {
@@ -52,5 +54,24 @@ describe("cataloged edit guard", () => {
   it("ignores unrelated 400 bodies", () => {
     expect(catalogedEditGuardMessage({ message: "No changes were provided." })).toBeNull();
     expect(catalogedEditGuardMessage(null)).toBeNull();
+  });
+});
+
+describe("catalog requirement wording", () => {
+  it("keeps a met requirement as written and words a missing one negatively", () => {
+    expect(requirementLabel("Collection is assigned", true)).toBe("Collection is assigned");
+    expect(requirementLabel("Common name is recorded", false)).toBe("Common name is not recorded");
+    expect(missingRequirementLabel("A valid collection date on or before today is recorded")).toBe(
+      "No valid collection date on or before today is recorded",
+    );
+    expect(
+      missingRequirementLabel("An active lot has positive quantity in a specimen-holding storage location"),
+    ).toBe("No active lot has positive quantity in a specimen-holding storage location");
+  });
+
+  it("negates an unknown backend label once, and leaves one it cannot negate unchanged", () => {
+    expect(missingRequirementLabel("Habitat is recorded")).toBe("Habitat is not recorded");
+    expect(missingRequirementLabel("Habitat is not recorded")).toBe("Habitat is not recorded");
+    expect(missingRequirementLabel("Something else entirely")).toBe("Something else entirely");
   });
 });

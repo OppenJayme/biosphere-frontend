@@ -16,9 +16,10 @@ import {
   type CatalogActionState,
   type ReopenActionState,
 } from "@/features/specimens/lifecycle-actions";
-import { REOPEN_REASON_MAX } from "@/features/specimens/lifecycle";
+import { missingRequirementLabel, REOPEN_REASON_MAX, requirementLabel } from "@/features/specimens/lifecycle";
 import type { CatalogReadiness, SpecimenStatus } from "@/features/specimens/types";
 import { InfoTip } from "@/components/ui/InfoTip";
+import { RequiredMark } from "@/components/ui/RequiredMark";
 
 type SpecimenCatalogPanelProps = {
   specimenId: string;
@@ -101,7 +102,7 @@ function CompleteCataloging({
           {rejected && (
             <ul className="mt-1.5 list-disc space-y-0.5 pl-5">
               {rejected.map((label) => (
-                <li key={label}>{label}</li>
+                <li key={label}>{missingRequirementLabel(label)}</li>
               ))}
             </ul>
           )}
@@ -126,7 +127,7 @@ function CompleteCataloging({
                     {check.passed ? "✓" : "!"}
                   </span>
                   <span className={`min-w-0 flex-1 ${check.passed ? "text-zinc-700" : "font-medium text-amber-950"}`}>
-                    {check.label}
+                    {requirementLabel(check.label, check.passed)}
                     <span className="sr-only">{check.passed ? " (met)" : " (missing)"}</span>
                   </span>
                 </li>
@@ -206,7 +207,8 @@ function ReopenCataloging({ specimenId }: { specimenId: string }) {
             </p>
 
             <label htmlFor={reasonId} className="mt-4 block text-xs font-medium text-zinc-700">
-              Reason (required)
+              Reason
+              <RequiredMark />
             </label>
             <textarea
               id={reasonId}
