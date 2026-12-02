@@ -13,6 +13,7 @@ import { Panel } from "@/components/dashboard/Panel";
 import { CubeIcon, SearchIcon } from "@/components/icons";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { FilterChips } from "@/components/ui/FilterChips";
+import { RequiredMark } from "@/components/ui/RequiredMark";
 import { ModalButton } from "@/components/ui/ModalButton";
 import { TablePagination } from "@/components/ui/TablePagination";
 import { ModelFilePreview } from "./ModelFilePreview";
@@ -153,6 +154,7 @@ function FormatSelect({
   return (
     <label className="text-xs font-medium text-zinc-700">
       Model format
+      <RequiredMark />
       <select
         name="modelFormat"
         required
@@ -176,7 +178,8 @@ function AuthorizationField({ disabled, hint }: { disabled: boolean; hint: strin
   return (
     <div>
       <label htmlFor={id} className="block text-xs font-medium text-zinc-700">
-        Curator authorization (required)
+        Curator authorization
+        <RequiredMark />
       </label>
       <textarea
         id={id}
@@ -275,6 +278,7 @@ function UploadForm({ exhibit }: { exhibit: ArExhibit }) {
       <input type="hidden" name="exhibitId" value={exhibit.id} />
       <label className="text-xs font-medium text-zinc-700">
         Model format
+        <RequiredMark />
         <select
           name="modelFormat"
           required
@@ -292,6 +296,7 @@ function UploadForm({ exhibit }: { exhibit: ArExhibit }) {
       </label>
       <label className="text-xs font-medium text-zinc-700">
         Model file
+        <RequiredMark />
         <input
           type="file"
           name="file"
@@ -436,6 +441,7 @@ function ReplaceControl({ asset }: { asset: ArAsset }) {
         <FormatSelect disabled={pending} />
         <label className="text-xs font-medium text-zinc-700">
           Replacement file
+          <RequiredMark />
           <input
             type="file"
             name="file"

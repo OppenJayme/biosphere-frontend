@@ -9,15 +9,18 @@ import { LockIcon, EyeIcon, EyeOffIcon } from "@/components/icons";
 export function PasswordField({
   id,
   label = "Password",
+  markRequired,
   ...props
 }: {
   id: string;
   label?: string;
+  /** Show the required mark and blank-field tint; defaults to `required`. The login page opts out. */
+  markRequired?: boolean;
 } & InputHTMLAttributes<HTMLInputElement>) {
   const [visible, setVisible] = useState(false);
 
   return (
-    <Field label={label} htmlFor={id}>
+    <Field label={label} htmlFor={id} required={markRequired ?? props.required}>
       <IconInput
         id={id}
         type={visible ? "text" : "password"}

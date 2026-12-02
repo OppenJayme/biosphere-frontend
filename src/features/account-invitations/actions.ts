@@ -3,6 +3,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidateDeveloperPages } from "@/features/developer/revalidate";
 import { z } from "zod";
 import { ApiError } from "@/lib/api-client";
 import { verifySession } from "@/lib/session";
@@ -63,7 +64,7 @@ function describeFailure(error: unknown, fallback: string, unconfirmed: string):
 
 function refresh() {
   revalidatePath("/users");
-  revalidatePath("/developer");
+  revalidateDeveloperPages();
 }
 
 /** Curators request curators; the Developer requests curators or developers. */

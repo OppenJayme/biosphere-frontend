@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { RequiredMark } from "@/components/ui/RequiredMark";
 
 export const fieldClasses =
   "mt-1.5 w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/70 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand aria-invalid:border-red-600 aria-invalid:focus:ring-red-600";
@@ -25,6 +26,7 @@ export function Field({
   label,
   htmlFor,
   optional = false,
+  required = false,
   error,
   children,
 }: {
@@ -32,6 +34,8 @@ export function Field({
   htmlFor: string;
   /** Marks the label "(optional)" so required fields don't each need an asterisk. */
   optional?: boolean;
+  /** Adds the shared RequiredMark, which also tints the field while it is blank (globals.css). */
+  required?: boolean;
   error?: string;
   children: ReactNode;
 }) {
@@ -39,6 +43,7 @@ export function Field({
     <div>
       <label htmlFor={htmlFor} className="block text-xs font-medium text-ink-muted">
         {label}
+        {required && <RequiredMark />}
         {optional && <span className="font-normal text-ink-muted/80"> (optional)</span>}
       </label>
       {children}

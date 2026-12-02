@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Field, fieldClasses } from "@/components/ui/Field";
+import { RequiredMark } from "@/components/ui/RequiredMark";
 import {
   CloseIcon,
   SearchIcon,
@@ -581,7 +582,10 @@ export function CreateExhibitModal({
           </div>
 
           <div className="max-h-[65vh] overflow-y-auto px-6 py-5">
-            <p className="mb-2 text-sm font-semibold text-zinc-700">Linked Specimen</p>
+            <p className="mb-2 text-sm font-semibold text-zinc-700">
+              Linked Specimen
+              {!editing && <RequiredMark />}
+            </p>
             {editing ? (
               <div className="flex items-center justify-between gap-3 rounded-lg bg-sage-50 px-4 py-3">
                 <div className="min-w-0">
@@ -615,7 +619,7 @@ export function CreateExhibitModal({
                 </>
               ) : (
                 <>
-                  <Field label="Public URL ending" htmlFor="publicSlug">
+                  <Field label="Public URL ending" htmlFor="publicSlug" required>
                     <div className="flex items-center rounded-lg border border-black/15 focus-within:border-forest-700 focus-within:ring-1 focus-within:ring-forest-700">
                       <span className="pl-3 text-sm text-zinc-400">/exhibits/</span>
                       <input

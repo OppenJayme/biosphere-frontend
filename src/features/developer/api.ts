@@ -3,6 +3,9 @@
 import "server-only";
 import type { z } from "zod";
 import { apiFetch } from "@/lib/api-client";
+import { auditDateBounds } from "@/features/audit/query";
+import { auditLogPageSchema } from "@/features/audit/types";
+import type { DeveloperAuditQuery } from "./audit-query";
 import type { CuratorHandoverInput, CuratorStatusInput } from "./form";
 import {
   arAssetRemovedSchema,
@@ -91,4 +94,24 @@ export async function deactivateArAsset(id: string) {
 export async function removeArAsset(id: string) {
   const response = await apiFetch<unknown>(arAssetPath(id), { method: "DELETE" });
   return parse(arAssetRemovedSchema, response, "AR asset removal");
+}
+
+/**
+ * The Developer's read-only audit log: the backend returns only developer, account-invitation and
+ * sign-in/access entries to this role (REQ-4.2-08).
+ */
+export async function listDeveloperAuditLogs(query: DeveloperAuditQuery) {
+  const params = new URLSearchParams({ page: String(query.page), limit: String(query.limit) });
+  const { from, to } = auditDateBounds(query);
+  if (query.search) params.set("search", query.search);
+  if (query.result) params.set("result", query.result);
+  if (query.module) params.set("module", query.module);
+  if (from) params.set("from", from);
+  if (to) params.set("to", to);
+
+  const response = await apiFetch<unknown>(`/developer/audit-logs?${params}`, {
+    method: "GET",
+    cache: "no-store",
+  });
+  return parse(auditLogPageSchema, response, "audit log list");
 }
