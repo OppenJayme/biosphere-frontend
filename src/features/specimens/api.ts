@@ -32,6 +32,12 @@ import {
   type SpecimenSummary,
 } from "./types";
 import { accessionNumberAvailabilitySchema, nextAccessionNumberSchema } from "./accession";
+import {
+  PROVENANCE_SUGGESTION_FIELDS,
+  provenanceSuggestionsSchema,
+  taxonSuggestionsSchema,
+  type ProvenanceSuggestionInput,
+} from "./suggestions";
 import type { DuplicateCheckInput } from "./duplicates";
 import type { SpecimenMutationInput } from "./form";
 import type { ProvenanceMutationInput } from "./provenance-form";
@@ -744,4 +750,28 @@ export async function previewNextAccessionNumber() {
     throw new Error("The backend returned an invalid next accession number.");
   }
   return result.data.accessionNumber;
+}
+
+/** Species already in the catalog whose common or scientific name contains the term. */
+export async function suggestTaxa(term: string) {
+  const response = await apiFetch<unknown>(`/specimens/taxon-suggestions?${new URLSearchParams({ q: term })}`, {
+    method: "GET",
+    cache: "no-store",
+  });
+  const result = taxonSuggestionsSchema.safeParse(response);
+  if (!result.success) throw new Error("The backend returned invalid species suggestions.");
+  return result.data;
+}
+
+/** Collector, donor or location values already used on active records, most used first. */
+export async function suggestProvenance(field: ProvenanceSuggestionInput, term?: string) {
+  const params = new URLSearchParams({ field: PROVENANCE_SUGGESTION_FIELDS[field] });
+  if (term) params.set("q", term);
+  const response = await apiFetch<unknown>(`/specimens/provenance-suggestions?${params}`, {
+    method: "GET",
+    cache: "no-store",
+  });
+  const result = provenanceSuggestionsSchema.safeParse(response);
+  if (!result.success) throw new Error("The backend returned invalid provenance suggestions.");
+  return result.data;
 }

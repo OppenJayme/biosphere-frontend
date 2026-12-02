@@ -41,6 +41,13 @@ import { AccessionNumberInput } from "./AccessionNumberInput";
 import { AccessionNumberCheck } from "./AccessionNumberCheck";
 import { ConditionField } from "./ConditionField";
 import { OptionField } from "./OptionField";
+import { ProvenanceSuggestions } from "./ProvenanceSuggestions";
+import { TaxonLookup } from "./TaxonLookup";
+import {
+  applyTaxonSuggestion,
+  type ProvenanceSuggestionInput,
+  type TaxonSuggestion,
+} from "@/features/specimens/suggestions";
 import { SpecimenDuplicateCheck } from "./SpecimenDuplicateCheck";
 import { UnsavedChangesGuard } from "@/components/ui/UnsavedChangesGuard";
 import { RequiredMark } from "@/components/ui/RequiredMark";
@@ -129,6 +136,8 @@ export function SpecimenRecordForm({
   const [intent, setIntent] = useState<"draft" | "catalog" | null>(null);
   // Shown when Save and catalog is pressed before the checklist is complete.
   const [catalogGuide, setCatalogGuide] = useState<string | null>(null);
+  // What a picked species filled in, so the curator can check it.
+  const [taxonNotice, setTaxonNotice] = useState<string | null>(null);
 
   // Fill blank fields from the last specimen saved on this device (new records only). Once, on
   // mount: the server render cannot see this device's storage, and a later run would overwrite
@@ -196,6 +205,25 @@ export function SpecimenRecordForm({
 
   function refreshLive() {
     if (formRef.current) setLive(readRecordFormValues(new FormData(formRef.current)));
+  }
+
+  /** Fills both names and the blank taxonomy fields from a species already in the catalog. */
+  function applyTaxon(pick: TaxonSuggestion) {
+    if (!formRef.current) return;
+    const { values, filled, kept } = applyTaxonSuggestion(readRecordFormValues(new FormData(formRef.current)), pick);
+    setDefaults(values);
+    setLive(values);
+    setFormKey((key) => key + 1);
+    const name = pick.commonName ?? pick.scientificName ?? "the picked species";
+    setTaxonNotice(
+      [
+        filled.length > 0 ? `Filled in from ${name}: ${filled.join(", ")}.` : `Names set from ${name}.`,
+        kept.length > 0 ? `Kept what you entered for ${kept.join(", ")}.` : "",
+        "Check the values against the specimen before saving.",
+      ]
+        .filter(Boolean)
+        .join(" "),
+    );
   }
 
   function clearRemembered() {
@@ -290,11 +318,18 @@ export function SpecimenRecordForm({
 
             <Labeled name="commonName" label="Common name" required errors={errorsFor("commonName")}>
               <input id="commonName" name="commonName" type="text" maxLength={255} defaultValue={defaults.commonName} placeholder="e.g. Philippine eagle" {...aria(field("commonName"))} className={inputClasses} />
+              <TaxonLookup formRef={formRef} fieldName="commonName" onPick={applyTaxon} />
             </Labeled>
 
             <Labeled name="scientificName" label="Scientific name" errors={errorsFor("scientificName")}>
               <input id="scientificName" name="scientificName" type="text" maxLength={255} defaultValue={defaults.scientificName} placeholder="e.g. Pithecophaga jefferyi" {...aria(field("scientificName"))} className={inputClasses} />
+              <TaxonLookup formRef={formRef} fieldName="scientificName" onPick={applyTaxon} />
             </Labeled>
+            {taxonNotice && (
+              <p role="status" className="rounded-lg border border-forest-100 bg-forest-50 px-3 py-2 text-xs text-forest-900 sm:col-span-2">
+                {taxonNotice}
+              </p>
+            )}
 
             <Labeled name="specimenCategory" label="Specimen category" errors={errorsFor("specimenCategory")}>
               <OptionField id="specimenCategory" name="specimenCategory" list={SPECIMEN_CATEGORY_OPTIONS} label="specimen category" maxLength={100} {...field("specimenCategory")} className={inputClasses} onValueChange={refreshLive} />
@@ -350,7 +385,7 @@ export function SpecimenRecordForm({
             <Labeled name="collectionDate" label="Collection date" required errors={errorsFor("collectionDate")}>
               <input id="collectionDate" name="collectionDate" type="date" max={museumToday()} defaultValue={defaults.collectionDate} {...aria(field("collectionDate"))} className={inputClasses} />
             </Labeled>
-            <SuggestedText name="collectionLocation" label="Collection location" placeholder="Enter the recorded collection location" maxLength={255} defaults={defaults} errors={errorsFor("collectionLocation")} />
+            <SuggestedText name="collectionLocation" remote="collectionLocation" label="Collection location" placeholder="Enter the recorded collection location" maxLength={255} defaults={defaults} errors={errorsFor("collectionLocation")} />
             <Labeled name="preservationType" label="Preservation type" required errors={errorsFor("preservationType")}>
               <OptionField id="preservationType" name="preservationType" list={PRESERVATION_TYPE_OPTIONS} label="preservation type" maxLength={255} {...field("preservationType")} className={inputClasses} onValueChange={refreshLive} />
             </Labeled>
@@ -364,8 +399,8 @@ export function SpecimenRecordForm({
               defaults={defaults}
               errors={errorsFor("preservationMethod")}
             />
-            <SuggestedText name="collector" label="Collector" placeholder="Enter the recorded collector" maxLength={255} defaults={defaults} errors={errorsFor("collector")} />
-            <SuggestedText name="donor" label="Donor" placeholder="Enter the recorded donor" maxLength={255} defaults={defaults} errors={errorsFor("donor")} />
+            <SuggestedText name="collector" remote="collector" label="Collector" placeholder="Enter the recorded collector" maxLength={255} defaults={defaults} errors={errorsFor("collector")} />
+            <SuggestedText name="donor" remote="donor" label="Donor" placeholder="Enter the recorded donor" maxLength={255} defaults={defaults} errors={errorsFor("donor")} />
           </div>
         </Section>
 
@@ -640,6 +675,7 @@ function SuggestedText({
   label,
   placeholder,
   suggestions,
+  remote,
   maxLength = 100,
   required = false,
   wide = false,
@@ -650,13 +686,15 @@ function SuggestedText({
   label: string;
   placeholder: string;
   suggestions?: readonly string[];
+  /** Suggest values already used on other records (collector, donor, location). */
+  remote?: ProvenanceSuggestionInput;
   maxLength?: number;
   required?: boolean;
   wide?: boolean;
   defaults: RecordFormValues;
   errors?: string[];
 }) {
-  const listId = suggestions?.length ? `${name}-suggestions` : undefined;
+  const listId = suggestions?.length || remote ? `${name}-suggestions` : undefined;
   return (
     <Labeled name={name} label={label} required={required} wide={wide} errors={errors}>
       <input
@@ -671,7 +709,8 @@ function SuggestedText({
         aria-describedby={errors?.length ? `${name}-error` : undefined}
         className={inputClasses}
       />
-      {listId && (
+      {remote && listId && <ProvenanceSuggestions inputId={name} listId={listId} field={remote} />}
+      {!remote && listId && (
         <datalist id={listId}>
           {suggestions!.map((value) => (
             <option key={value} value={value} />

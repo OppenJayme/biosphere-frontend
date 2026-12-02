@@ -18,6 +18,7 @@ import {
   preservationMethodSuggestions,
 } from "@/features/specimens/field-options";
 import { OptionField } from "./OptionField";
+import { ProvenanceSuggestions } from "./ProvenanceSuggestions";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { UnsavedChangesGuard } from "@/components/ui/UnsavedChangesGuard";
 import { RequiredMark } from "@/components/ui/RequiredMark";
@@ -114,10 +115,14 @@ export function SpecimenProvenanceForm({
                   maxLength={255}
                   defaultValue={state.values[field.name]}
                   placeholder={field.placeholder}
+                  list={`${field.name}-suggestions`}
                   aria-invalid={Boolean(errors?.length)}
                   aria-describedby={errors?.length ? `${field.name}-error` : undefined}
                   className={inputClasses}
                 />
+                {(field.name === "collector" || field.name === "donor") && (
+                  <ProvenanceSuggestions inputId={field.name} listId={`${field.name}-suggestions`} field={field.name} />
+                )}
                 <FieldError field={field.name} errors={errors} />
               </div>
             );
@@ -182,11 +187,24 @@ export function SpecimenProvenanceForm({
                   maxLength={255}
                   defaultValue={state.values[field.name]}
                   placeholder={methodField ? "Pick a suggestion or type the method" : field.placeholder}
-                  list={methodField ? "preservation-method-suggestions" : undefined}
+                  list={
+                    methodField
+                      ? "preservation-method-suggestions"
+                      : field.name === "collectionLocation"
+                        ? "collectionLocation-suggestions"
+                        : undefined
+                  }
                   aria-invalid={Boolean(errors?.length)}
                   aria-describedby={errors?.length ? `${field.name}-error` : undefined}
                   className={inputClasses}
                 />
+                {field.name === "collectionLocation" && (
+                  <ProvenanceSuggestions
+                    inputId="collectionLocation"
+                    listId="collectionLocation-suggestions"
+                    field="collectionLocation"
+                  />
+                )}
                 {methodField && (
                   <datalist id="preservation-method-suggestions">
                     {preservationMethodSuggestions(preservationType).map((method) => (
