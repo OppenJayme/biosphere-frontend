@@ -14,6 +14,8 @@ import {
   checkAccessionNumber,
   checkSpecimenDuplicates,
   previewNextAccessionNumber,
+  suggestProvenance,
+  suggestTaxa,
   createSpecimen,
   updateSpecimen,
 } from "./api";
@@ -23,6 +25,7 @@ import {
   type DuplicateCheckState,
 } from "./duplicates";
 import { readSpecimenForm, type SpecimenFormState } from "./form";
+import type { ProvenanceSuggestion, TaxonSuggestion } from "./suggestions";
 import { specimenCoreErrorMessage, type MutationMode } from "./mutation-errors";
 
 function specimenFailureState(
@@ -151,5 +154,33 @@ export async function previewNextAccessionNumberAction(): Promise<string | null>
     return await previewNextAccessionNumber();
   } catch {
     return null;
+  }
+}
+
+const taxonTermSchema = z.string().trim().min(2).max(100);
+const provenanceInputSchema = z.object({
+  field: z.enum(["collector", "donor", "collectionLocation"]),
+  term: z.string().trim().max(255).optional(),
+});
+
+/** Species suggestions for the cataloging form; an empty list when the lookup can't run. */
+export async function suggestTaxaAction(term: unknown): Promise<TaxonSuggestion[]> {
+  const parsed = taxonTermSchema.safeParse(term);
+  if (!parsed.success || !(await verifySession())) return [];
+  try {
+    return await suggestTaxa(parsed.data);
+  } catch {
+    return [];
+  }
+}
+
+/** Collector, donor or location suggestions; an empty list when the lookup can't run. */
+export async function suggestProvenanceAction(input: unknown): Promise<ProvenanceSuggestion[]> {
+  const parsed = provenanceInputSchema.safeParse(input);
+  if (!parsed.success || !(await verifySession())) return [];
+  try {
+    return await suggestProvenance(parsed.data.field, parsed.data.term || undefined);
+  } catch {
+    return [];
   }
 }
