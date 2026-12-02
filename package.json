@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "test:storage-transfer:browser": "node tools/browser/storage-transfer.mjs",
     "test:visit-count:browser": "node tools/browser/visitor-count.mjs",
     "test:public-dialogs:browser": "node tools/browser/public-dialog.mjs",
     "test:notifications:browser": "node tools/browser/notification-state.mjs",

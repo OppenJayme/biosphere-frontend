@@ -27,6 +27,7 @@ import {
   type LotNotesFormState,
   type LotOperationFailure,
   type MoveLotFormState,
+  type StorageTransferFormState,
 } from "./operations";
 
 function createLotErrorMessage(error: unknown) {
@@ -129,10 +130,10 @@ function failureOf(error: unknown): LotOperationFailure {
   return error instanceof ApiError ? { status: error.status, body: error.body } : null;
 }
 
-function refreshLotPaths(specimenId: string) {
+function refreshLotPaths(specimenId: string, includeStorage = true) {
   revalidatePath("/specimens");
   revalidatePath(`/specimens/${specimenId}`, "layout");
-  revalidatePath("/storage");
+  if (includeStorage) revalidatePath("/storage");
   revalidatePath("/dashboard");
 }
 
@@ -183,6 +184,52 @@ export async function moveSpecimenLotAction(
       capacity: result.capacityWarning?.exceededBy,
     }),
   );
+}
+
+/** Same transactional transfer, with an inline receipt instead of leaving Storage. */
+export async function transferStorageLotAction(
+  snapshot: LotSnapshot,
+  previous: StorageTransferFormState,
+  formData: FormData,
+): Promise<StorageTransferFormState> {
+  // A movement is not idempotent. Never replay a confirmed or uncertain submission.
+  if (previous.success || previous.requiresReview) return previous;
+  const parsed = readMoveLotForm(formData, snapshot.quantity, snapshot.storageUnitId);
+  if (!(await verifySession())) return { values: parsed.values, message: "Your session expired. Sign in again, then refresh Storage before transferring." };
+  const lot = lotSnapshotSchema.safeParse(snapshot);
+  if (!lot.success) return { values: parsed.values, message: INVALID_LOT_MESSAGE };
+  if (!parsed.result.success) return { values: parsed.values, errors: parsed.result.error.flatten().fieldErrors, message: "Check the highlighted transfer fields." };
+
+  let result;
+  try {
+    result = await moveSpecimenLot(lot.data.specimenId, lot.data.lotId, parsed.result.data, AbortSignal.timeout(20_000));
+    if (result.operation !== "MOVEMENT" || result.sourceLot.id !== lot.data.lotId ||
+      result.sourceLot.specimenId !== lot.data.specimenId || result.targetLot.specimenId !== lot.data.specimenId ||
+      result.targetLot.storageUnitId !== parsed.result.data.targetStorageUnitId ||
+      result.transaction.quantityAffected !== parsed.result.data.quantity) {
+      throw new Error("The transfer receipt did not match the submitted operation.");
+    }
+  } catch (error) {
+    const uncertain = !(error instanceof ApiError) || error.status >= 500 || error.status === 408;
+    return {
+      values: parsed.values,
+      requiresReview: uncertain || (error instanceof ApiError && error.status === 409),
+      message: uncertain
+        ? "We could not confirm whether the transfer finished. Your entries are kept. Close this dialog to refresh the contents and check lot history before making another transfer."
+        : lotOperationErrorMessage(failureOf(error), "move"),
+    };
+  }
+  // Revalidation must not turn a confirmed transfer into a retryable failure.
+  try { refreshLotPaths(lot.data.specimenId, false); } catch { /* The dialog refreshes on close. */ }
+  return {
+    values: parsed.values,
+    success: {
+      quantity: result.transaction.quantityAffected ?? parsed.result.data.quantity,
+      remaining: result.sourceDeactivated ? 0 : result.sourceLot.quantity,
+      merged: result.mergedIntoExistingTarget,
+      ...(result.capacityWarning ? { quantityWarning: true } : {}),
+    },
+  };
 }
 
 export async function changeSpecimenLotConditionAction(

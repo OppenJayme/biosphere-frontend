@@ -48,6 +48,7 @@ import {
   UpdateStorageLocationForm,
 } from "./StorageLocationManagement";
 import { StorageLifecycleBadge } from "./StorageLifecycleBadge";
+import { StorageLotTransferDialog } from "./StorageLotTransferDialog";
 
 type LocationWorkspaceProps = {
   units: StorageUnit[];
@@ -295,7 +296,7 @@ export function LocationWorkspace({
         <LocationHeader unit={selected} parent={path.length > 1 ? path[path.length - 2] : null} units={units} />
 
         {selected.holdsSpecimens ? (
-          <HoldingUnitOverview unit={selected} inventory={inventory} inventoryError={inventoryError} pending={dataPending} />
+          <HoldingUnitOverview unit={selected} units={units} inventory={inventory} inventoryError={inventoryError} pending={dataPending} />
         ) : (
           <ContainerStats unit={selected} inside={view.activeChildren} totals={selectedTotals} occupancyLoaded={Boolean(occupancy)} />
         )}
@@ -449,11 +450,13 @@ function ContainerStats({
 /** Stat cards, the specimen list and the category breakdown for a unit that holds specimen lots. */
 function HoldingUnitOverview({
   unit,
+  units,
   inventory,
   inventoryError,
   pending,
 }: {
   unit: StorageUnit;
+  units: StorageUnit[];
   inventory: StorageInventoryPage | null;
   inventoryError?: string;
   pending: boolean;
@@ -529,9 +532,9 @@ function HoldingUnitOverview({
                         </span>
                       </td>
                       <td className="px-4 py-2.5 pr-5">
-                        <Link href={`/specimens/${specimen.id}/lots/${lot.id}#lot-operations`} className="inline-flex rounded-lg border border-forest-700/30 px-3 py-2 font-semibold text-forest-800 hover:bg-forest-50">
-                          {unit.archivedAt || specimen.status === "ARCHIVED" ? "View lot" : "Transfer lot"}
-                        </Link>
+                        {unit.archivedAt || specimen.status === "ARCHIVED" ? (
+                          <Link href={`/specimens/${specimen.id}/lots/${lot.id}`} className="font-semibold text-forest-800 hover:underline">View lot</Link>
+                        ) : <StorageLotTransferDialog item={{ lot, specimen }} unit={unit} units={units} />}
                       </td>
                     </tr>
                   ))}
@@ -590,7 +593,7 @@ function ChildrenSection({
           <table className="w-full min-w-[40rem] text-left text-xs">
             <thead className={tableHeadClasses}>
               <tr>
-                {["Location", "Type", "Storage type", "Locations inside", "Specimens", "Last updated"].map((heading) => (
+                {["Storage unit", "Unit type", "Storage classification", "Units inside", "Recorded quantity", "Last updated"].map((heading) => (
                   <th key={heading} scope="col" className="px-4 py-2.5 font-medium first:pl-5 last:pr-5">
                     {heading}
                   </th>

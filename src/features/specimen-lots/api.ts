@@ -174,10 +174,11 @@ export async function createSpecimenLot(
   return result.data;
 }
 
-export async function moveSpecimenLot(specimenId: string, lotId: string, input: MoveLotInput) {
+export async function moveSpecimenLot(specimenId: string, lotId: string, input: MoveLotInput, signal?: AbortSignal) {
   const response = await apiFetch<unknown>(lotPath(specimenId, lotId, "/movements"), {
     method: "POST",
     body: JSON.stringify(input),
+    ...(signal ? { signal } : {}),
   });
   return parseResponse(specimenLotOperationResultSchema, response, "lot movement");
 }
