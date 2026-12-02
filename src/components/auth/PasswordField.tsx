@@ -14,7 +14,7 @@ export function PasswordField({
 }: {
   id: string;
   label?: string;
-  /** Show the required mark and blank-field tint; defaults to `required`. The login page opts out. */
+  /** Show the required mark and blank-field tint; defaults to `required`. The /login pages opt out. */
   markRequired?: boolean;
 } & InputHTMLAttributes<HTMLInputElement>) {
   const [visible, setVisible] = useState(false);

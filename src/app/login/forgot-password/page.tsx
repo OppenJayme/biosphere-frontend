@@ -44,7 +44,7 @@ export default async function ForgotPasswordPage({
           </p>
         )}
 
-        <Field label="Email Address" htmlFor="email" required>
+        <Field label="Email Address" htmlFor="email">
           <IconInput
             id="email"
             name="email"

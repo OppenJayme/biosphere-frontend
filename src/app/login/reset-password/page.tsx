@@ -57,6 +57,7 @@ export default async function ResetPasswordPage({
           label="New Password"
           autoComplete="new-password"
           required
+          markRequired={false}
           minLength={8}
         />
         <PasswordField
@@ -65,6 +66,7 @@ export default async function ResetPasswordPage({
           label="Confirm New Password"
           autoComplete="new-password"
           required
+          markRequired={false}
           minLength={8}
         />
 
