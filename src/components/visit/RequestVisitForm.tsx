@@ -60,6 +60,7 @@ import { ScheduleDayHint, scheduleDayHintShown } from "./ScheduleDayHint";
 import { VisitorNamesFile } from "./VisitorNamesFile";
 import { ScheduleTimeSelect } from "./ScheduleTimeSelect";
 import { useVisitAvailability } from "./useVisitAvailability";
+import { RequiredMark } from "@/components/ui/RequiredMark";
 
 let rowIdCounter = 0;
 function nextRowId() {
@@ -570,6 +571,7 @@ export function RequestVisitForm({
           <div className="flex items-center gap-3">
             <label htmlFor="visit-count" className="text-sm font-medium text-ink">
               Number of Visitors
+              <RequiredMark />
             </label>
             <input
               id="visit-count"
@@ -617,8 +619,8 @@ export function RequestVisitForm({
               className="sticky top-0 z-10 grid grid-cols-[2rem_1fr_1fr_2.25rem] gap-2 border-b border-forest-900/10 bg-sage-50 px-3 py-2 text-xs font-semibold text-ink-muted"
             >
               <span>#</span>
-              <span>First name</span>
-              <span>Last name</span>
+              <span>First name<RequiredMark /></span>
+              <span>Last name<RequiredMark /></span>
               <span />
             </div>
             <ol className="divide-y divide-forest-900/5">
@@ -754,7 +756,7 @@ export function RequestVisitForm({
                   className={`sticky top-0 z-10 hidden gap-2 border-b border-forest-900/10 bg-sage-50 px-3 py-2 text-xs font-semibold text-ink-muted sm:grid ${vehicleGridClasses}`}
                 >
                   <span>#</span>
-                  <span>Plate number</span>
+                  <span>Plate number<RequiredMark /></span>
                   <span className="grid grid-cols-2 gap-2">
                     <span>
                       Car brand <span className="font-normal">(optional)</span>
