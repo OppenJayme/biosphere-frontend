@@ -39,7 +39,7 @@ const submitClasses =
 type Tab = "move" | "condition" | "adjust" | "notes";
 
 const TABS: Array<{ id: Tab; label: string }> = [
-  { id: "move", label: "Move" },
+  { id: "move", label: "Transfer lot" },
   { id: "condition", label: "Change condition" },
   { id: "adjust", label: "Adjust quantity" },
   { id: "notes", label: "Storage notes" },
@@ -459,7 +459,7 @@ export function SpecimenLotOperations({
   const [tab, setTab] = useState<Tab>("move");
 
   return (
-    <section className="rounded-xl border border-black/10 bg-white p-5">
+    <section id="lot-operations" className="scroll-mt-24 rounded-xl border border-black/10 bg-white p-5">
       <h2 className="text-base font-semibold text-zinc-900">Inventory actions</h2>
       <div
         role="tablist"

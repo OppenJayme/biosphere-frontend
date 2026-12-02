@@ -42,7 +42,7 @@ const NAV_GROUPS: { label: string | null; items: NavItem[] }[] = [
     label: "Collection",
     items: [
       { label: "Specimens", href: "/specimens", icon: PawIcon, accent: NAV_ACCENTS.specimens },
-      { label: "Locations", href: "/storage", icon: MapPinIcon, accent: NAV_ACCENTS.locations },
+      { label: "Specimen Storage", href: "/storage", icon: MapPinIcon, accent: NAV_ACCENTS.locations },
     ],
   },
   {

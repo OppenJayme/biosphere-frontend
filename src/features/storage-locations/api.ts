@@ -141,9 +141,9 @@ export async function updateStorageLocation(id: string, input: StorageLocationMu
       label: input.label,
       unitType: input.unitType,
       storageType: input.storageType,
-      size: input.size,
       holdsSpecimens: input.holdsSpecimens,
-      capacity: input.capacity,
+      // The workspace no longer edits legacy size/capacity. Omit these fields
+      // so changing a label or storage type cannot erase existing values.
     }),
   });
   return parseStorageUnitResponse(response, "updated");
