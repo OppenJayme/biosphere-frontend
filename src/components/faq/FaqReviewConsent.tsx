@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { fetchReviewPolicy, submitReviewQuestion } from "@/features/faq/review";
+import { RequiredMark } from "@/components/ui/RequiredMark";
 
 /** Fail closed: no offer until the backend explicitly advertises the verified feature as enabled. */
 export function FaqReviewConsent({ question }: { question: string }) {
@@ -44,7 +45,7 @@ export function ReviewConsentForm({ question }: { question: string }) {
       <p className="font-semibold">Help improve approved answers (optional)</p>
       <p>Do not include names, contact details, account information or other personal details. Only this question is submitted, not your conversation. No personal reply is promised.</p>
       <p>Review access expires after 30 days from the first grouped submission; scheduled deletion and backup retention follow museum policy. Repeated submissions do not extend that deadline.</p>
-      <label htmlFor={`${id}-question`} className="block font-medium">Question for curator review</label>
+      <label htmlFor={`${id}-question`} className="block font-medium">Question for curator review<RequiredMark /></label>
       <textarea id={`${id}-question`} value={text} maxLength={500} required disabled={pending} onChange={event => { setText(event.target.value); setConsent(false); setMessage(""); }} className="w-full rounded border border-line p-2" />
       <label className="flex items-start gap-2"><input type="checkbox" checked={consent} disabled={pending} onChange={event => setConsent(event.target.checked)} />I agree to submit this question for curator review under the retention notice above.</label>
       <p>Retry without editing if confirmation fails. Editing starts a separate submission. This form is not saved if you reload or leave.</p>

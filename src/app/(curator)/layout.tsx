@@ -2,13 +2,17 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { Geist, Playfair_Display } from "next/font/google";
+import { DeactivatedAccountGuard } from "@/components/auth/DeactivatedAccountGuard";
 import { InactivityGuard } from "@/components/auth/InactivityGuard";
 import { CuratorChrome } from "@/components/curator/CuratorChrome";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { RequiredFieldWatcher } from "@/components/ui/RequiredFieldWatcher";
 import { LogoMark } from "@/components/layout/LogoMark";
 import { PwaRegistration } from "@/components/pwa/PwaRegistration";
 import { signOut } from "@/features/auth/actions";
 import { getCurrentAccount } from "@/features/auth/api";
+import { isInactiveAccountResponse } from "@/features/auth/login-error";
+import { ApiError } from "@/lib/api-client";
 import type { CurrentUserProfile } from "@/features/auth/types";
 import { verifySession } from "@/lib/session";
 import "../globals.css";
@@ -36,10 +40,14 @@ export default async function CuratorLayout({ children }: { children: ReactNode 
   if (!user) redirect("/login");
 
   let profile: CurrentUserProfile | null = null;
+  // Deactivated after signing in: render no workspace. DeactivatedAccountGuard ends the
+  // session (a layout cannot clear cookies) and shows the deactivated modal.
+  let deactivated = false;
   try {
     profile = await getCurrentAccount();
-  } catch {
+  } catch (error) {
     profile = null;
+    deactivated = error instanceof ApiError && isInactiveAccountResponse(error.status, error.body);
   }
 
   // The Developer role never gets the curator workspace (REQ-4.2-06/07/08).
@@ -54,11 +62,15 @@ export default async function CuratorLayout({ children }: { children: ReactNode 
       <body className="min-h-full bg-workspace font-sans text-zinc-900">
         <PwaRegistration />
         <InactivityGuard />
+        <DeactivatedAccountGuard />
+        <RequiredFieldWatcher />
         {/* Fail closed: without a verified CURATOR role, render no curator navigation or pages. */}
         {profile?.role === "CURATOR" ? (
           <CuratorChrome ownerId={user.id} profile={profile}>
             {children}
           </CuratorChrome>
+        ) : deactivated ? (
+          <main className="min-h-screen" />
         ) : (
           <AccountVerificationError />
         )}

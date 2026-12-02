@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Field, fieldClasses } from "@/components/ui/Field";
+import { RequiredMark } from "@/components/ui/RequiredMark";
 import {
   CloseIcon,
   SearchIcon,
@@ -581,7 +582,10 @@ export function CreateExhibitModal({
           </div>
 
           <div className="max-h-[65vh] overflow-y-auto px-6 py-5">
-            <p className="mb-2 text-sm font-semibold text-zinc-700">Linked Specimen</p>
+            <p className="mb-2 text-sm font-semibold text-zinc-700">
+              Linked Specimen
+              {!editing && <RequiredMark />}
+            </p>
             {editing ? (
               <div className="flex items-center justify-between gap-3 rounded-lg bg-sage-50 px-4 py-3">
                 <div className="min-w-0">
@@ -615,7 +619,7 @@ export function CreateExhibitModal({
                 </>
               ) : (
                 <>
-                  <Field label="Public URL ending" htmlFor="publicSlug">
+                  <Field label="Public URL ending" htmlFor="publicSlug" required>
                     <div className="flex items-center rounded-lg border border-black/15 focus-within:border-forest-700 focus-within:ring-1 focus-within:ring-forest-700">
                       <span className="pl-3 text-sm text-zinc-400">/exhibits/</span>
                       <input
@@ -679,8 +683,7 @@ export function CreateExhibitModal({
             <div className="pt-5">
               {/* Content fields stay mounted (hidden) on the Images tab so the form still submits them. */}
               <div className={tab === "Public Content" ? "space-y-5" : "hidden"}>
-                <Field label="Public Description" htmlFor="publicDescription">
-                  <div className="mb-1 flex justify-end"><ShowBadge value={description} /></div>
+                <Field label="Public Description" htmlFor="publicDescription" aside={<ShowBadge value={description} />}>
                   <textarea
                     id="publicDescription"
                     name="publicDescription"
@@ -694,8 +697,7 @@ export function CreateExhibitModal({
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <Field label="Distribution" htmlFor="distribution">
-                      <div className="mb-1 flex justify-end"><ShowBadge value={distribution} /></div>
+                    <Field label="Distribution" htmlFor="distribution" aside={<ShowBadge value={distribution} />}>
                       <input
                         id="distribution"
                         name="distribution"
@@ -709,8 +711,7 @@ export function CreateExhibitModal({
                     <FieldError message={errors.distribution} />
                   </div>
                   <div>
-                    <Field label="Diet" htmlFor="diet">
-                      <div className="mb-1 flex justify-end"><ShowBadge value={diet} /></div>
+                    <Field label="Diet" htmlFor="diet" aside={<ShowBadge value={diet} />}>
                       <input
                         id="diet"
                         name="diet"
@@ -725,8 +726,7 @@ export function CreateExhibitModal({
                   </div>
                 </div>
 
-                <Field label="Interesting Facts" htmlFor="interestingFacts">
-                  <div className="mb-1 flex justify-end"><ShowBadge value={facts} /></div>
+                <Field label="Interesting Facts" htmlFor="interestingFacts" aside={<ShowBadge value={facts} />}>
                   <textarea
                     id="interestingFacts"
                     name="interestingFacts"

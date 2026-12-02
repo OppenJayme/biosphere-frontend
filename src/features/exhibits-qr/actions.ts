@@ -3,6 +3,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidateDeveloperPages } from "@/features/developer/revalidate";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { searchSpecimens } from "@/features/specimens/api";
@@ -224,7 +225,7 @@ export async function setExhibitArSelectionAction(
   }
 
   refreshExhibitConsumers([publicSlug]);
-  revalidatePath("/developer");
+  revalidateDeveloperPages();
   return {
     ok: true,
     message: !parsed.data.selected

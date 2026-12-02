@@ -94,6 +94,26 @@
   }
 }
 
+/* Required fields (panel feedback, 2026-12-01): while a field whose label carries <RequiredMark>
+   is still blank, it gets a faint red border and background; once something is entered or
+   chosen it looks like any other field. `data-empty` is kept up to date by RequiredFieldWatcher
+   (curator layout). It covers both a label beside the field (the label's parent wraps the field)
+   and a label wrapping its input. Focus keeps the usual forest ring, an error keeps its own red,
+   and disabled fields stay grey. Unlayered on purpose, so it beats the bg-white / border
+   utilities on each input. */
+:is(*:has(> label [data-required-mark]), label:has([data-required-mark]))
+  :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"]), select, textarea)[data-empty]:not(
+    :focus,
+    :disabled,
+    [aria-invalid="true"]
+  ) {
+  border-color: #fca5a5;
+  background-color: #fef6f6;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
 /* Kept apart: a browser that does not know this pseudo-element would drop a whole selector list. */
 ::-webkit-calendar-picker-indicator {
   cursor: pointer;

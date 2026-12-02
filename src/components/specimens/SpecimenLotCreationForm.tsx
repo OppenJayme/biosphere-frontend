@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useRef } from "react";
 import { createSpecimenLotAction } from "@/features/specimen-lots/actions";
 import {
   EMPTY_CREATE_LOT_FORM_VALUES,
@@ -11,6 +11,8 @@ import {
 import type { StorageUnitOption } from "@/features/specimen-lots/types";
 import { ConditionField } from "@/components/specimens/ConditionField";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { UnsavedChangesGuard } from "@/components/ui/UnsavedChangesGuard";
+import { RequiredMark } from "@/components/ui/RequiredMark";
 
 type SpecimenLotCreationFormProps = {
   specimenId: string;
@@ -39,10 +41,12 @@ export function SpecimenLotCreationForm({
     action,
     { values: EMPTY_CREATE_LOT_FORM_VALUES },
   );
+  const formRef = useRef<HTMLFormElement>(null);
   const hasStorageUnits = storageUnits.length > 0;
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form ref={formRef} action={formAction} className="space-y-6">
+      <UnsavedChangesGuard formRef={formRef} pending={pending} />
       <div className="rounded-xl border border-black/10 bg-white p-5 sm:p-6">
         <div className="mb-5 border-b border-black/5 pb-4">
           <h2 className="text-base font-semibold text-zinc-900">
@@ -70,7 +74,7 @@ export function SpecimenLotCreationForm({
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <label htmlFor="storageUnitId" className="block text-xs font-medium text-zinc-700">
-              Storage location <span aria-hidden="true">*</span>
+              Storage location <RequiredMark />
             </label>
             <select
               id="storageUnitId"
@@ -96,7 +100,7 @@ export function SpecimenLotCreationForm({
 
           <div>
             <label htmlFor="conditionClass" className="block text-xs font-medium text-zinc-700">
-              Condition classification <span aria-hidden="true">*</span>
+              Condition classification <RequiredMark />
             </label>
             <ConditionField
               key={state.values.conditionClass}
@@ -119,7 +123,7 @@ export function SpecimenLotCreationForm({
 
           <div>
             <label htmlFor="quantity" className="block text-xs font-medium text-zinc-700">
-              Initial quantity <span aria-hidden="true">*</span>
+              Initial quantity <RequiredMark />
             </label>
             <input
               id="quantity"

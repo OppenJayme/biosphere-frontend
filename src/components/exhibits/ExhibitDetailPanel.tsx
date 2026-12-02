@@ -41,6 +41,7 @@ import { EXHIBIT_STATUS_LABELS, exhibitDisplayName, type ExhibitRow } from "@/fe
 import { formatExhibitDate, layoutLabel, STATUS_STYLES } from "./exhibit-format";
 import type { ExhibitNotice } from "./ExhibitsWorkspace";
 import { ImageCarousel, PhotoLoading } from "@/components/ui/ImageViewer";
+import { RequiredMark } from "@/components/ui/RequiredMark";
 
 function MediaPreview({ media, alt }: { media: ExhibitMediaResult | null; alt: string }) {
   if (media && media.previews.length > 0) {
@@ -323,6 +324,7 @@ function ReplaceUrlForm({
     <form action={submit} className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
       <label htmlFor="replace-slug" className="block font-semibold">
         New URL ending
+        <RequiredMark />
       </label>
       <div className="flex items-center rounded-lg border border-black/15 bg-white focus-within:border-forest-700 focus-within:ring-1 focus-within:ring-forest-700">
         <span className="pl-2.5 text-zinc-400">/exhibits/</span>

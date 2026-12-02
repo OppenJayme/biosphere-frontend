@@ -10,13 +10,14 @@ import { IDLE_COOKIE_NAME } from "@/lib/session-idle";
 import {
   changePassword,
   completeOnboarding,
+  getCurrentAccount,
   login,
   requestPasswordRecovery,
   resetPasswordWithSession,
   type LoginResponse,
 } from "./api";
 import { changePasswordErrorMessage, readChangePasswordForm, type ChangePasswordState } from "./change-password";
-import { LoginError } from "./login-error";
+import { isInactiveAccountResponse, LoginError } from "./login-error";
 import { emailSchema, otpSchema, newPasswordSchema } from "./schema";
 
 export async function signIn(formData: FormData) {
@@ -103,6 +104,25 @@ export async function signOut() {
 export async function signOutInactive() {
   await endSession();
   redirect("/login?error=session_timeout");
+}
+
+/**
+ * Called by DeactivatedAccountGuard while a workspace is open. If the account was deactivated
+ * after sign-in, the backend refuses every request with INACTIVE_ACCOUNT; this ends the session
+ * and returns "inactive" so the guard can show its deactivated modal instead of leaving the user
+ * on pages that can no longer load. Any other failure (offline, backend down) changes nothing.
+ */
+export async function checkAccountStillActive(): Promise<"active" | "inactive" | "unknown"> {
+  try {
+    await getCurrentAccount();
+    return "active";
+  } catch (error) {
+    if (!(error instanceof ApiError && isInactiveAccountResponse(error.status, error.body))) {
+      return "unknown";
+    }
+  }
+  await endSession();
+  return "inactive";
 }
 
 /**
@@ -209,7 +229,12 @@ export async function resetPassword(formData: FormData) {
 
   // The backend sets the password so the reset is audited and confirmed by
   // email (REQ-4.1-11, REQ-4.1-18). It also revokes the user's sessions.
-  const status = await resetPasswordWithSession(session.access_token, parsedPassword.data);
+  const { status, accountInactive } = await resetPasswordWithSession(session.access_token, parsedPassword.data);
+  if (accountInactive) {
+    // The password was not changed. End the recovery session so it cannot be reused.
+    await supabase.auth.signOut({ scope: "local" });
+    redirect("/login/forgot-password?error=account_inactive");
+  }
   if (status === 400) {
     redirect("/login/reset-password?error=weak_password");
   }

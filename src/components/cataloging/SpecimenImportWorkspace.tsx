@@ -27,6 +27,7 @@ import { PendingOverlay } from "@/components/ui/LoadingOverlay";
 import { shortRequirementLabel } from "@/features/specimens/lifecycle";
 import { CATALOGING_FILE_FEEDBACK_CLASSES } from "@/features/specimens/control-styles";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { RequiredMark } from "@/components/ui/RequiredMark";
 
 function rowIdentity(row: SpecimenImportPreviewRow) {
   return (
@@ -201,7 +202,7 @@ export function SpecimenImportWorkspace() {
         </p>
         <form onSubmit={handlePreview} className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
           <label className="min-w-0 flex-1">
-            <span className="mb-1 block text-xs font-medium text-zinc-600">Specimen workbook (.xlsx)</span>
+            <span className="mb-1 block text-xs font-medium text-zinc-600">Specimen workbook (.xlsx)<RequiredMark /></span>
             <input
               name="file"
               type="file"

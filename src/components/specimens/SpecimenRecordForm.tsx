@@ -9,6 +9,7 @@
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { saveSpecimenRecordAction, type RecordFormState } from "@/features/specimens/record-actions";
+import { missingRequirementLabel, shortRequirementLabel } from "@/features/specimens/lifecycle";
 import {
   REMEMBERED_FIELDS,
   REMEMBERED_STORAGE_KEY,
@@ -36,10 +37,20 @@ import {
 import { SPECIMEN_GENDERS, type MuseumCollection } from "@/features/specimens/types";
 import type { StorageUnitOption } from "@/features/specimen-lots/types";
 import { museumToday } from "@/lib/museum-date";
+import { AccessionNumberInput } from "./AccessionNumberInput";
 import { AccessionNumberCheck } from "./AccessionNumberCheck";
 import { ConditionField } from "./ConditionField";
 import { OptionField } from "./OptionField";
+import { ProvenanceSuggestions } from "./ProvenanceSuggestions";
+import { TaxonLookup } from "./TaxonLookup";
+import {
+  applyTaxonSuggestion,
+  type ProvenanceSuggestionInput,
+  type TaxonSuggestion,
+} from "@/features/specimens/suggestions";
 import { SpecimenDuplicateCheck } from "./SpecimenDuplicateCheck";
+import { UnsavedChangesGuard } from "@/components/ui/UnsavedChangesGuard";
+import { RequiredMark } from "@/components/ui/RequiredMark";
 
 const inputClasses =
   "mt-1.5 w-full rounded-lg border border-black/15 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-forest-700 focus:outline-none focus:ring-1 focus:ring-forest-700 disabled:cursor-not-allowed disabled:bg-zinc-100";
@@ -118,11 +129,15 @@ export function SpecimenRecordForm({
   const formRef = useRef<HTMLFormElement>(null);
   const [defaults, setDefaults] = useState(initialValues);
   const [formKey, setFormKey] = useState(0);
+  // Bumped when the form fills fields in itself (remembered values), which are not edits.
+  const [baselineKey, setBaselineKey] = useState(0);
   const [live, setLive] = useState(initialValues);
   const [remembered, setRemembered] = useState<RememberedField[]>([]);
   const [intent, setIntent] = useState<"draft" | "catalog" | null>(null);
   // Shown when Save and catalog is pressed before the checklist is complete.
   const [catalogGuide, setCatalogGuide] = useState<string | null>(null);
+  // What a picked species filled in, so the curator can check it.
+  const [taxonNotice, setTaxonNotice] = useState<string | null>(null);
 
   // Fill blank fields from the last specimen saved on this device (new records only). Once, on
   // mount: the server render cannot see this device's storage, and a later run would overwrite
@@ -140,6 +155,7 @@ export function SpecimenRecordForm({
     setLive(values);
     setRemembered(applied);
     setFormKey((key) => key + 1);
+    setBaselineKey((key) => key + 1);
   }, [mode, collections, storageUnits]);
 
   // A "Fix →" link opens this page at a section (#section-…). The page streams in after its
@@ -179,7 +195,7 @@ export function SpecimenRecordForm({
     const missing = checks.filter((check) => !check.passed);
     const [first] = missing;
     setCatalogGuide(
-      `Not cataloged yet: ${missing.length} ${missing.length === 1 ? "item is" : "items are"} still missing. Start with “${first.label}”.`,
+      `Not cataloged yet: ${missing.length} ${missing.length === 1 ? "item is" : "items are"} still missing. Start with “${shortRequirementLabel(first.label)}”.`,
     );
     const section = document.getElementById(`section-${first.section}`);
     section?.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -191,6 +207,25 @@ export function SpecimenRecordForm({
     if (formRef.current) setLive(readRecordFormValues(new FormData(formRef.current)));
   }
 
+  /** Fills both names and the blank taxonomy fields from a species already in the catalog. */
+  function applyTaxon(pick: TaxonSuggestion) {
+    if (!formRef.current) return;
+    const { values, filled, kept } = applyTaxonSuggestion(readRecordFormValues(new FormData(formRef.current)), pick);
+    setDefaults(values);
+    setLive(values);
+    setFormKey((key) => key + 1);
+    const name = pick.commonName ?? pick.scientificName ?? "the picked species";
+    setTaxonNotice(
+      [
+        filled.length > 0 ? `Filled in from ${name}: ${filled.join(", ")}.` : `Names set from ${name}.`,
+        kept.length > 0 ? `Kept what you entered for ${kept.join(", ")}.` : "",
+        "Check the values against the specimen before saving.",
+      ]
+        .filter(Boolean)
+        .join(" "),
+    );
+  }
+
   function clearRemembered() {
     forgetRemembered();
     const cleared = { ...defaults };
@@ -199,6 +234,7 @@ export function SpecimenRecordForm({
     setLive(cleared);
     setRemembered([]);
     setFormKey((key) => key + 1);
+    setBaselineKey((key) => key + 1);
   }
 
   const errorsFor = (field: RecordFormField) => state.errors?.[field];
@@ -209,6 +245,14 @@ export function SpecimenRecordForm({
   });
 
   return (
+    <>
+    <UnsavedChangesGuard
+      formRef={formRef}
+      pending={pending}
+      baselineKey={baselineKey}
+      saveLabel="Save as draft"
+      save={() => formRef.current?.querySelector<HTMLButtonElement>('button[name="intent"][value="draft"]')?.click()}
+    />
     <form
       key={formKey}
       ref={formRef}
@@ -253,17 +297,17 @@ export function SpecimenRecordForm({
               errors={errorsFor("accessionNumber")}
               hint={
                 assignsAccessionNumber
-                  ? `Leave blank and BioSphere assigns the next number (USC-BM-${new Date().getFullYear()}-NNNN) when you save.`
+                  ? "Enter the museum’s number, or choose Assign automatically to fill in the next one (USC-BM-YYYY-NNNN)."
                   : "Stays with the record. It can be corrected but not cleared."
               }
             >
-              <input
+              <AccessionNumberInput
                 id="accessionNumber"
-                name="accessionNumber"
-                type="text"
                 maxLength={100}
                 defaultValue={defaults.accessionNumber}
-                placeholder={assignsAccessionNumber ? "Leave blank to assign automatically" : "e.g. USC-BM-2026-0001"}
+                canAssign={assignsAccessionNumber}
+                savedNumber={initialValues.accessionNumber}
+                placeholder="e.g. USC-BM-2026-0001"
                 {...aria(field("accessionNumber"))}
                 className={inputClasses}
               />
@@ -274,11 +318,18 @@ export function SpecimenRecordForm({
 
             <Labeled name="commonName" label="Common name" required errors={errorsFor("commonName")}>
               <input id="commonName" name="commonName" type="text" maxLength={255} defaultValue={defaults.commonName} placeholder="e.g. Philippine eagle" {...aria(field("commonName"))} className={inputClasses} />
+              <TaxonLookup formRef={formRef} fieldName="commonName" onPick={applyTaxon} />
             </Labeled>
 
             <Labeled name="scientificName" label="Scientific name" errors={errorsFor("scientificName")}>
               <input id="scientificName" name="scientificName" type="text" maxLength={255} defaultValue={defaults.scientificName} placeholder="e.g. Pithecophaga jefferyi" {...aria(field("scientificName"))} className={inputClasses} />
+              <TaxonLookup formRef={formRef} fieldName="scientificName" onPick={applyTaxon} />
             </Labeled>
+            {taxonNotice && (
+              <p role="status" className="rounded-lg border border-forest-100 bg-forest-50 px-3 py-2 text-xs text-forest-900 sm:col-span-2">
+                {taxonNotice}
+              </p>
+            )}
 
             <Labeled name="specimenCategory" label="Specimen category" errors={errorsFor("specimenCategory")}>
               <OptionField id="specimenCategory" name="specimenCategory" list={SPECIMEN_CATEGORY_OPTIONS} label="specimen category" maxLength={100} {...field("specimenCategory")} className={inputClasses} onValueChange={refreshLive} />
@@ -334,7 +385,7 @@ export function SpecimenRecordForm({
             <Labeled name="collectionDate" label="Collection date" required errors={errorsFor("collectionDate")}>
               <input id="collectionDate" name="collectionDate" type="date" max={museumToday()} defaultValue={defaults.collectionDate} {...aria(field("collectionDate"))} className={inputClasses} />
             </Labeled>
-            <SuggestedText name="collectionLocation" label="Collection location" placeholder="Enter the recorded collection location" maxLength={255} defaults={defaults} errors={errorsFor("collectionLocation")} />
+            <SuggestedText name="collectionLocation" remote="collectionLocation" label="Collection location" placeholder="Enter the recorded collection location" maxLength={255} defaults={defaults} errors={errorsFor("collectionLocation")} />
             <Labeled name="preservationType" label="Preservation type" required errors={errorsFor("preservationType")}>
               <OptionField id="preservationType" name="preservationType" list={PRESERVATION_TYPE_OPTIONS} label="preservation type" maxLength={255} {...field("preservationType")} className={inputClasses} onValueChange={refreshLive} />
             </Labeled>
@@ -348,8 +399,8 @@ export function SpecimenRecordForm({
               defaults={defaults}
               errors={errorsFor("preservationMethod")}
             />
-            <SuggestedText name="collector" label="Collector" placeholder="Enter the recorded collector" maxLength={255} defaults={defaults} errors={errorsFor("collector")} />
-            <SuggestedText name="donor" label="Donor" placeholder="Enter the recorded donor" maxLength={255} defaults={defaults} errors={errorsFor("donor")} />
+            <SuggestedText name="collector" remote="collector" label="Collector" placeholder="Enter the recorded collector" maxLength={255} defaults={defaults} errors={errorsFor("collector")} />
+            <SuggestedText name="donor" remote="donor" label="Donor" placeholder="Enter the recorded donor" maxLength={255} defaults={defaults} errors={errorsFor("donor")} />
           </div>
         </Section>
 
@@ -424,7 +475,7 @@ export function SpecimenRecordForm({
                     <span className="text-zinc-600">{check.label}</span>
                   ) : (
                     <a href={`#section-${check.section}`} className="font-medium text-amber-950 hover:underline">
-                      {check.label}
+                      {missingRequirementLabel(check.label)}
                     </a>
                   )}
                   <span className="sr-only">{check.passed ? " (met)" : " (missing)"}</span>
@@ -441,7 +492,7 @@ export function SpecimenRecordForm({
             {state.missingRequirements && (
               <ul className="mt-1.5 list-disc space-y-0.5 pl-5">
                 {state.missingRequirements.map((label) => (
-                  <li key={label}>{label}</li>
+                  <li key={label}>{missingRequirementLabel(label)}</li>
                 ))}
               </ul>
             )}
@@ -544,6 +595,7 @@ export function SpecimenRecordForm({
         </div>
       </div>
     </form>
+    </>
   );
 }
 
@@ -605,11 +657,7 @@ function Labeled({
     <div className={wide ? "sm:col-span-2" : undefined}>
       <label htmlFor={name} className="block text-xs font-medium text-zinc-700">
         {label}
-        {required && (
-          <span className="ml-1 text-amber-700" title="Needed to catalog">
-            *<span className="sr-only"> needed to catalog</span>
-          </span>
-        )}
+        {required && <RequiredMark srText="needed to catalog" />}
       </label>
       {children}
       {hint && <p className="mt-1 text-xs text-zinc-500">{hint}</p>}
@@ -627,6 +675,7 @@ function SuggestedText({
   label,
   placeholder,
   suggestions,
+  remote,
   maxLength = 100,
   required = false,
   wide = false,
@@ -637,13 +686,15 @@ function SuggestedText({
   label: string;
   placeholder: string;
   suggestions?: readonly string[];
+  /** Suggest values already used on other records (collector, donor, location). */
+  remote?: ProvenanceSuggestionInput;
   maxLength?: number;
   required?: boolean;
   wide?: boolean;
   defaults: RecordFormValues;
   errors?: string[];
 }) {
-  const listId = suggestions?.length ? `${name}-suggestions` : undefined;
+  const listId = suggestions?.length || remote ? `${name}-suggestions` : undefined;
   return (
     <Labeled name={name} label={label} required={required} wide={wide} errors={errors}>
       <input
@@ -658,7 +709,8 @@ function SuggestedText({
         aria-describedby={errors?.length ? `${name}-error` : undefined}
         className={inputClasses}
       />
-      {listId && (
+      {remote && listId && <ProvenanceSuggestions inputId={name} listId={listId} field={remote} />}
+      {!remote && listId && (
         <datalist id={listId}>
           {suggestions!.map((value) => (
             <option key={value} value={value} />

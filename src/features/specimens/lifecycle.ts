@@ -49,6 +49,33 @@ export function shortRequirementLabel(label: string) {
   return SHORT_REQUIREMENT_LABELS[label] ?? label;
 }
 
+/**
+ * Requirements are worded as the condition that must hold ("Common name is recorded"). A missing
+ * one reads as what is wrong instead ("Common name is not recorded"; panel feedback, 2026-12-01).
+ */
+const MISSING_REQUIREMENT_LABELS: Record<string, string> = {
+  "Collection is assigned": "Collection is not assigned",
+  "Accession number is assigned": "Accession number is not assigned",
+  "Common name is recorded": "Common name is not recorded",
+  "Taxonomic kingdom is recorded": "Taxonomic kingdom is not recorded",
+  "A valid collection date on or before today is recorded":
+    "No valid collection date on or before today is recorded",
+  "Preservation type is recorded": "Preservation type is not recorded",
+  "Preservation method is recorded": "Preservation method is not recorded",
+  "An active lot has positive quantity in a specimen-holding storage location":
+    "No active lot has positive quantity in a specimen-holding storage location",
+};
+
+/** The negative wording of a missing requirement; an unknown "X is Y" label becomes "X is not Y". */
+export function missingRequirementLabel(label: string) {
+  return MISSING_REQUIREMENT_LABELS[label] ?? label.replace(/ is (?!not )/, " is not ");
+}
+
+/** A checklist line: the requirement as written when met, its negative when missing. */
+export function requirementLabel(label: string, passed: boolean) {
+  return passed ? label : missingRequirementLabel(label);
+}
+
 export const REOPEN_REASON_MAX = 500;
 
 /**

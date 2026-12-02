@@ -16,6 +16,7 @@ export const metadata: Metadata = {
 const ERROR_MESSAGES: Record<string, string> = {
   missing_fields: "Enter your email and password.",
   invalid_credentials: "Incorrect email or password.",
+  account_inactive: "Your account has been deactivated. Please contact the Department.",
   too_many_attempts: "Too many sign-in attempts. Wait a minute, then try again.",
   server_unavailable: "BioSphere can't be reached right now. Check your connection and try again in a moment.",
   session_timeout: "You were signed out after a period of inactivity. Sign in again to continue.",
@@ -33,6 +34,12 @@ export default async function LoginPage({
   searchParams: Promise<{ error?: string; from?: string; success?: string }>;
 }) {
   const { error, from, success } = await searchParams;
+  // The login page skips the asterisks and empty-field highlight; it marks both fields red only
+  // after a failed sign-in: a wrong email or password, or a deactivated account.
+  const credentialsRejected = error === "invalid_credentials" || error === "account_inactive";
+  const invalidProps = credentialsRejected
+    ? { "aria-invalid": true as const, "aria-describedby": "login-error", className: "aria-invalid:border-red-600" }
+    : {};
 
   return (
     <AuthLayout
@@ -50,7 +57,7 @@ export default async function LoginPage({
         {from && <input type="hidden" name="from" value={from} />}
 
         {error && (
-          <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p id="login-error" role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
             {ERROR_MESSAGES[error] ?? "Something went wrong. Please try again."}
           </p>
         )}
@@ -69,10 +76,18 @@ export default async function LoginPage({
             autoComplete="email"
             required
             icon={<MailIcon className="h-4 w-4" />}
+            {...invalidProps}
           />
         </Field>
 
-        <PasswordField id="password" name="password" autoComplete="current-password" required />
+        <PasswordField
+          id="password"
+          name="password"
+          autoComplete="current-password"
+          required
+          markRequired={false}
+          {...invalidProps}
+        />
 
         <div className="flex items-center justify-between text-sm">
           <label className="flex items-center gap-2 text-zinc-700">
