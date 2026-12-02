@@ -35,6 +35,7 @@ import {
 } from "@/features/public-submissions/history";
 import { checkVisitorRepliesAction } from "@/features/mailbox-sync/actions";
 import { isMailboxSyncActive, lastCheckFailed, type MailboxSyncStatus } from "@/features/mailbox-sync/types";
+import { RequiredMark } from "@/components/ui/RequiredMark";
 
 export type NoteState = CuratorActionState;
 export type NoteAction = (previousState: NoteState, formData: FormData) => Promise<NoteState>;
@@ -370,6 +371,7 @@ export function EmailVisitorForm({
       <div>
         <label htmlFor={`${id}-body`} className="text-xs font-medium text-zinc-700">
           Message
+          <RequiredMark />
         </label>
         <textarea
           id={`${id}-body`}
@@ -413,6 +415,7 @@ export function NoteForm({ action }: { action: NoteAction }) {
     <form action={formAction} className="space-y-3">
       <label htmlFor={id} className="text-xs font-medium text-zinc-700">
         Internal note
+        <RequiredMark />
       </label>
       <textarea
         id={id}

@@ -683,8 +683,7 @@ export function CreateExhibitModal({
             <div className="pt-5">
               {/* Content fields stay mounted (hidden) on the Images tab so the form still submits them. */}
               <div className={tab === "Public Content" ? "space-y-5" : "hidden"}>
-                <Field label="Public Description" htmlFor="publicDescription">
-                  <div className="mb-1 flex justify-end"><ShowBadge value={description} /></div>
+                <Field label="Public Description" htmlFor="publicDescription" aside={<ShowBadge value={description} />}>
                   <textarea
                     id="publicDescription"
                     name="publicDescription"
@@ -698,8 +697,7 @@ export function CreateExhibitModal({
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <Field label="Distribution" htmlFor="distribution">
-                      <div className="mb-1 flex justify-end"><ShowBadge value={distribution} /></div>
+                    <Field label="Distribution" htmlFor="distribution" aside={<ShowBadge value={distribution} />}>
                       <input
                         id="distribution"
                         name="distribution"
@@ -713,8 +711,7 @@ export function CreateExhibitModal({
                     <FieldError message={errors.distribution} />
                   </div>
                   <div>
-                    <Field label="Diet" htmlFor="diet">
-                      <div className="mb-1 flex justify-end"><ShowBadge value={diet} /></div>
+                    <Field label="Diet" htmlFor="diet" aside={<ShowBadge value={diet} />}>
                       <input
                         id="diet"
                         name="diet"
@@ -729,8 +726,7 @@ export function CreateExhibitModal({
                   </div>
                 </div>
 
-                <Field label="Interesting Facts" htmlFor="interestingFacts">
-                  <div className="mb-1 flex justify-end"><ShowBadge value={facts} /></div>
+                <Field label="Interesting Facts" htmlFor="interestingFacts" aside={<ShowBadge value={facts} />}>
                   <textarea
                     id="interestingFacts"
                     name="interestingFacts"

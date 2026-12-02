@@ -27,25 +27,38 @@ export function Field({
   htmlFor,
   optional = false,
   required = false,
+  aside,
   error,
   children,
 }: {
   label: string;
   htmlFor: string;
-  /** Marks the label "(optional)" so required fields don't each need an asterisk. */
+  /** Marks the label "(optional)". */
   optional?: boolean;
-  /** Adds the shared RequiredMark, which also tints the field while it is blank (globals.css). */
+  /** Adds the red required asterisk after the label (panel feedback, 2026-12-01). */
   required?: boolean;
+  /** Shown at the right end of the label row, level with the label (e.g. a "Will show" badge). */
+  aside?: ReactNode;
   error?: string;
   children: ReactNode;
 }) {
+  const labelEl = (
+    <label htmlFor={htmlFor} className="block text-xs font-medium text-ink-muted">
+      {label}
+      {required && <RequiredMark />}
+      {optional && <span className="font-normal text-ink-muted/80"> (optional)</span>}
+    </label>
+  );
   return (
     <div>
-      <label htmlFor={htmlFor} className="block text-xs font-medium text-ink-muted">
-        {label}
-        {required && <RequiredMark />}
-        {optional && <span className="font-normal text-ink-muted/80"> (optional)</span>}
-      </label>
+      {aside ? (
+        <div className="mb-1 flex items-center justify-between gap-3">
+          {labelEl}
+          {aside}
+        </div>
+      ) : (
+        labelEl
+      )}
       {children}
       {error && <FieldError id={fieldErrorId(htmlFor)}>{error}</FieldError>}
     </div>

@@ -12,6 +12,7 @@ import {
 import type { FaqCommandState, FaqFormState, FaqFormValues } from "@/features/faq/management";
 import type { FaqEntry } from "@/features/faq/types";
 import { InfoTip } from "@/components/ui/InfoTip";
+import { RequiredMark } from "@/components/ui/RequiredMark";
 
 const inputClasses =
   "mt-1 w-full rounded-lg border border-black/15 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-forest-700 focus:outline-none focus:ring-1 focus:ring-forest-700 disabled:cursor-not-allowed disabled:bg-zinc-100";
@@ -39,10 +40,12 @@ function FaqFields({ values }: { values: FaqFormValues }) {
     <div className="grid gap-3">
       <label className="text-xs font-medium text-zinc-700">
         Visitor question
+        <RequiredMark />
         <textarea name="question" defaultValue={values.question} rows={2} required className={`${inputClasses} resize-y`} />
       </label>
       <label className="text-xs font-medium text-zinc-700">
         Approved answer
+        <RequiredMark />
         <textarea name="answer" defaultValue={values.answer} rows={5} required className={`${inputClasses} resize-y`} />
       </label>
       <div className="grid gap-3 sm:grid-cols-2">

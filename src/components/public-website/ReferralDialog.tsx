@@ -21,6 +21,7 @@ import {
 import { ScheduleTimeSelect } from "@/components/visit/ScheduleTimeSelect";
 import { useVisitAvailability } from "@/components/visit/useVisitAvailability";
 import { ActionError, primaryButtonClasses, secondaryButtonClasses, textareaClasses } from "./DetailParts";
+import { RequiredMark } from "@/components/ui/RequiredMark";
 
 type ReferralAction = (previousState: ReferralActionState, formData: FormData) => Promise<ReferralActionState>;
 
@@ -152,6 +153,7 @@ export function ReferralDialog({
               <div>
                 <label htmlFor={id("phone")} className="text-xs font-medium text-zinc-700">
                   Contact number{inquiry.phone ? " (defaults to the inquiry's)" : ""}
+                  {!inquiry.phone && <RequiredMark />}
                 </label>
                 <input
                   id={id("phone")}
@@ -167,6 +169,7 @@ export function ReferralDialog({
               <div>
                 <label htmlFor={id("organization")} className="text-xs font-medium text-zinc-700">
                   Organization{inquiry.organization ? " (defaults to the inquiry's)" : ""}
+                  {!inquiry.organization && <RequiredMark />}
                 </label>
                 <input
                   id={id("organization")}
@@ -201,6 +204,7 @@ export function ReferralDialog({
               <div>
                 <label htmlFor={id("count")} className="text-xs font-medium text-zinc-700">
                   Visitors
+                  <RequiredMark />
                 </label>
                 <input
                   id={id("count")}
@@ -232,6 +236,7 @@ export function ReferralDialog({
                     <div className="grid grid-cols-[1fr_7.5rem_7.5rem_auto] items-end gap-2">
                       <label className="text-[0.6875rem] text-zinc-500">
                         Option {index + 1} date
+                        <RequiredMark />
                         <input
                           name="scheduleDate"
                           type="date"
@@ -251,6 +256,7 @@ export function ReferralDialog({
                       </label>
                       <label className="text-[0.6875rem] text-zinc-500">
                         Start
+                        <RequiredMark />
                         <ScheduleTimeSelect
                           name="scheduleStart"
                           options={options.start}
@@ -266,6 +272,7 @@ export function ReferralDialog({
                       </label>
                       <label className="text-[0.6875rem] text-zinc-500">
                         End
+                        <RequiredMark />
                         <ScheduleTimeSelect
                           name="scheduleEnd"
                           options={options.end}

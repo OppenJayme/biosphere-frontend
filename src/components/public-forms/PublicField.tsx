@@ -7,6 +7,7 @@
 import type { ReactNode } from "react";
 import { FieldError, fieldErrorId } from "@/components/ui/Field";
 import { InfoIcon } from "@/components/icons";
+import { RequiredMark } from "@/components/ui/RequiredMark";
 
 /**
  * The look of a public form input without its size or spacing, so each variant sets those once
@@ -30,7 +31,7 @@ export function PublicField({
 }: {
   label: string;
   htmlFor: string;
-  /** Marks the label "(optional)" so required fields don't each need an asterisk. */
+  /** Marks the label "(optional)"; every other PublicField is required and gets the red asterisk. */
   optional?: boolean;
   error?: string;
   children: ReactNode;
@@ -39,7 +40,7 @@ export function PublicField({
     <div>
       <label htmlFor={htmlFor} className="block text-sm font-medium text-ink">
         {label}
-        {optional && <span className="font-normal text-ink-muted"> (optional)</span>}
+        {optional ? <span className="font-normal text-ink-muted"> (optional)</span> : <RequiredMark />}
       </label>
       {children}
       {error && <FieldError id={fieldErrorId(htmlFor)}>{error}</FieldError>}
