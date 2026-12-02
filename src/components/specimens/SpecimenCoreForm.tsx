@@ -14,9 +14,12 @@ import {
   SPECIMEN_CATEGORY_OPTIONS,
 } from "@/features/specimens/field-options";
 import { AccessionNumberCheck } from "./AccessionNumberCheck";
+import { AccessionNumberInput } from "./AccessionNumberInput";
 import { OptionField } from "./OptionField";
 import { SpecimenDuplicateCheck } from "./SpecimenDuplicateCheck";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { UnsavedChangesGuard } from "@/components/ui/UnsavedChangesGuard";
+import { RequiredMark } from "@/components/ui/RequiredMark";
 
 type SpecimenCoreFormProps = {
   mode: "create" | "edit";
@@ -72,6 +75,7 @@ export function SpecimenCoreForm({
 
   return (
     <form ref={formRef} action={formAction} className="space-y-6">
+      <UnsavedChangesGuard formRef={formRef} pending={pending} />
       <div className="rounded-xl border border-black/10 bg-white p-5 sm:p-6">
         <div className="mb-5 border-b border-black/5 pb-4">
           <h2 className="text-base font-semibold text-zinc-900">Core record</h2>
@@ -85,6 +89,7 @@ export function SpecimenCoreForm({
           <div>
             <label htmlFor="collectionId" className="block text-xs font-medium text-zinc-700">
               Collection
+              <RequiredMark srText="needed to catalog" />
             </label>
             <select
               id="collectionId"
@@ -107,17 +112,19 @@ export function SpecimenCoreForm({
           <div>
             <label htmlFor="accessionNumber" className="block text-xs font-medium text-zinc-700">
               Accession number
+              {/* Assigned automatically on create; once set it can be corrected but not cleared. */}
+              {mode === "edit" && <RequiredMark srText="needed to catalog" />}
             </label>
-            <input
+            <AccessionNumberInput
               id="accessionNumber"
-              name="accessionNumber"
-              type="text"
               maxLength={100}
               defaultValue={state.values.accessionNumber}
+              canAssign={mode === "create"}
+              savedNumber={initialValues.accessionNumber}
               aria-describedby={describedBy("accessionNumber")}
               aria-invalid={Boolean(state.errors?.accessionNumber?.length)}
               className={inputClasses}
-              placeholder={mode === "create" ? "Leave blank to assign automatically" : "e.g. USC-BM-2026-0001"}
+              placeholder="e.g. USC-BM-2026-0001"
             />
             <p className="mt-1 text-xs text-zinc-500">
               {mode === "create"
@@ -182,6 +189,7 @@ export function SpecimenCoreForm({
           <div>
             <label htmlFor="commonName" className="block text-xs font-medium text-zinc-700">
               Common name
+              <RequiredMark srText="needed to catalog" />
             </label>
             <input
               id="commonName"

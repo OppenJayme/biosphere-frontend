@@ -2,13 +2,14 @@
  * A dialog for an intercepted route (`@modal/(.)…`). It opens on mount and closes by going back,
  * so the URL, Back button and refresh behave like a page: a refresh shows the full page instead.
  * Saving closes it too: the form's server action redirects to the details URL, whose modal slot
- * renders nothing.
+ * renders nothing. Closing with unsaved edits asks first (UnsavedChangesGuard).
  */
 
 "use client";
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { confirmLeave } from "./UnsavedChangesGuard";
 
 export function RouteModal({ title, children }: { title: string; children: ReactNode }) {
   const router = useRouter();
@@ -28,7 +29,7 @@ export function RouteModal({ title, children }: { title: string; children: React
       // No close on backdrop click: a stray click must not throw away typed changes.
       onCancel={(event) => {
         event.preventDefault();
-        router.back();
+        confirmLeave(() => router.back());
       }}
       className="m-auto w-[calc(100%-2rem)] max-w-3xl rounded-2xl border border-black/10 bg-white p-0 text-left text-zinc-900 shadow-[0_24px_60px_-20px_rgb(20_42_31/0.45)] backdrop:bg-forest-900/50 backdrop:backdrop-blur-sm motion-safe:open:animate-[confirm-in_160ms_ease-out]"
     >
@@ -38,7 +39,7 @@ export function RouteModal({ title, children }: { title: string; children: React
         </h2>
         <button
           type="button"
-          onClick={() => router.back()}
+          onClick={() => confirmLeave(() => router.back())}
           aria-label="Close"
           className="-mr-2 -mt-1 rounded-lg px-2.5 py-1 text-xl leading-none text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 focus-visible:outline-2 focus-visible:outline-forest-700"
         >

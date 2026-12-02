@@ -27,6 +27,7 @@ import {
 } from "@/features/specimens/types";
 import { CATALOGING_FILE_FEEDBACK_CLASSES } from "@/features/specimens/control-styles";
 import { ZoomableImage } from "@/components/ui/ImageViewer";
+import { RequiredMark } from "@/components/ui/RequiredMark";
 
 export type SpecimenMediaWithPreview = SpecimenMedia & {
   signedUrl: string | null;
@@ -130,6 +131,7 @@ function UploadForm({ specimenId }: { specimenId: string }) {
       <form onSubmit={submit} className="mt-5 space-y-4">
         <label className="block text-xs font-medium text-zinc-700">
           Image file
+          <RequiredMark />
           <input
             type="file"
             name="file"
@@ -276,6 +278,7 @@ function ReplaceFileForm({ specimenId, mediaId }: { specimenId: string; mediaId:
     <form ref={formRef} onSubmit={submit} className="space-y-2 border-t border-black/5 pt-4">
       <label className="block text-xs font-medium text-zinc-700">
         Replace image file
+        <RequiredMark />
         <input type="file" name="file" accept={SPECIMEN_MEDIA_ACCEPT} required disabled={pending} className={fileInputClasses} />
       </label>
       <ConfirmButton

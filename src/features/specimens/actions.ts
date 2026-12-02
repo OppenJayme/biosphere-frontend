@@ -13,6 +13,7 @@ import {
 import {
   checkAccessionNumber,
   checkSpecimenDuplicates,
+  previewNextAccessionNumber,
   createSpecimen,
   updateSpecimen,
 } from "./api";
@@ -137,5 +138,18 @@ export async function checkAccessionNumberAction(input: unknown): Promise<Access
     );
   } catch {
     return { status: "unavailable" };
+  }
+}
+
+/**
+ * The next generated accession number for "Assign automatically", or null when it can't be fetched
+ * (the form then leaves the field blank, and the backend still assigns a number on save).
+ */
+export async function previewNextAccessionNumberAction(): Promise<string | null> {
+  if (!(await verifySession())) return null;
+  try {
+    return await previewNextAccessionNumber();
+  } catch {
+    return null;
   }
 }
