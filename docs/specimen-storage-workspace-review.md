@@ -41,6 +41,12 @@ The dialog reuses the existing authenticated lot-movement API. The backend
 continues to enforce permissions, active records, assignable destinations,
 quantities, merging and transaction/history consistency.
 
+The lot page and Storage dialog call the same internal transfer helper for form
+validation, the bounded API request, receipt verification, error mapping and
+cache invalidation. Their success presentation differs: the lot page redirects
+to the destination lot, while Storage keeps its receipt visible in the dialog.
+Both require outcome review after an uncertain response or conflict.
+
 A successful response must describe the submitted movement, source specimen,
 source lot, target unit and quantity before the UI reports completion. The
 receipt stays visible until closed; Storage then refreshes without a redirect
@@ -59,6 +65,16 @@ before resubmitting an uncertain movement.
 Archived specimens/units retain a read-only lot link. The transfer form excludes
 the source, archived units, units under archived ancestors and units that do
 not accept specimen lots. Backend validation remains authoritative.
+
+Cancel, the close button and Escape retain the dialog's destination, quantity
+and reason when reopened on the same mounted page; no transfer is submitted.
+This is temporary component state, not durable draft storage across navigation
+or reload. Required destination/quantity fields have a red asterisk and a subtle
+blank-field tint. Five-row defaults are intentional.
+
+The review's suggestion to make size/capacity mandatory remains a separate team
+decision. This follow-up does not introduce unapproved physical-size categories
+or claim that a configured specimen-count limit establishes physical fit.
 
 ## Repeatable checks
 

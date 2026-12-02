@@ -65,10 +65,11 @@ function conditionText(message: string) {
 
 export const MOVE_LOT_FORM_FIELDS = ["targetStorageUnitId", "quantity", "reason"] as const;
 export type MoveLotFormField = (typeof MOVE_LOT_FORM_FIELDS)[number];
-export type MoveLotFormState = LotOperationFormState<MoveLotFormField>;
+export type MoveLotFormState = LotOperationFormState<MoveLotFormField> & {
+  requiresReview?: boolean;
+};
 export type StorageTransferFormState = MoveLotFormState & {
   success?: { quantity: number; remaining: number; merged: boolean; quantityWarning?: boolean };
-  requiresReview?: boolean;
 };
 
 export function emptyMoveLotValues(lotQuantity: number): Record<MoveLotFormField, string> {

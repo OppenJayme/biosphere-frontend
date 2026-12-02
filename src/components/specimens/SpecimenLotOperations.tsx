@@ -166,7 +166,7 @@ function MoveLotForm({
           No other active storage location can hold specimens.
         </div>
       )}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <fieldset disabled={pending || state.requiresReview} className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <label htmlFor="move-target" className="block text-xs font-medium text-zinc-700">
             Destination storage location <span aria-hidden="true">*</span>
@@ -204,8 +204,13 @@ function MoveLotForm({
           errors={state.errors?.reason}
           placeholder="Optional context, e.g. drawer reorganization"
         />
-      </div>
+      </fieldset>
       <FormMessage message={state.message} />
+      {state.requiresReview && (
+        <p className="text-sm text-amber-900">
+          Refresh this page and check lot history before submitting another transfer.
+        </p>
+      )}
       <div className="flex justify-end">
         <ConfirmButton
           label="Move specimens"
@@ -214,7 +219,7 @@ function MoveLotForm({
           confirmLabel="Move specimens"
           pending={pending}
           pendingLabel="Moving specimens…"
-          disabled={destinations.length === 0}
+          disabled={destinations.length === 0 || state.requiresReview}
           className={submitClasses}
         />
       </div>

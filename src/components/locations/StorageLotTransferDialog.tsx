@@ -285,6 +285,10 @@ function TransferForm({
         </div>
       ) : (
         <>
+          <p className="text-xs text-zinc-500">
+            Fields marked <span aria-hidden="true" className="text-red-600">*</span> are required.
+            {" "}Cancel keeps your entries while you stay on this page.
+          </p>
           <fieldset
             disabled={blocked}
             className="space-y-4 disabled:opacity-70"
@@ -312,17 +316,18 @@ function TransferForm({
                 htmlFor={`${id}-destination`}
                 className="text-sm font-semibold"
               >
-                To storage unit
+                To storage unit <span aria-hidden="true" className="text-red-600">*</span>
               </label>
               <select
                 id={`${id}-destination`}
                 name="targetStorageUnitId"
                 required
                 value={targetId}
+                data-empty={!targetId}
                 onChange={(event) => setTargetId(event.target.value)}
                 aria-invalid={Boolean(state.errors?.targetStorageUnitId)}
                 aria-describedby={`${id}-destination-hint${state.errors?.targetStorageUnitId ? ` ${id}-targetStorageUnitId-error` : ""}`}
-                className={fieldClass}
+                className={`${fieldClass} data-[empty=true]:border-red-200 data-[empty=true]:bg-red-50/40`}
               >
                 <option value="">Choose a destination</option>
                 {filtered.map((option) => (
@@ -362,7 +367,7 @@ function TransferForm({
                   htmlFor={`${id}-quantity`}
                   className="text-sm font-semibold"
                 >
-                  Quantity to transfer
+                  Quantity to transfer <span aria-hidden="true" className="text-red-600">*</span>
                 </label>
                 <button
                   type="button"
@@ -382,12 +387,13 @@ function TransferForm({
                 step={1}
                 required
                 value={quantity}
+                data-empty={!quantity.trim()}
                 onChange={(event) => setQuantity(event.target.value)}
                 aria-invalid={Boolean(state.errors?.quantity)}
                 aria-describedby={
                   state.errors?.quantity ? `${id}-quantity-error` : undefined
                 }
-                className={fieldClass}
+                className={`${fieldClass} data-[empty=true]:border-red-200 data-[empty=true]:bg-red-50/40`}
               />
               {error("quantity")}
             </div>

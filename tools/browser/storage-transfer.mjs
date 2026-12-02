@@ -132,7 +132,10 @@ try {
     return page.locator("dialog[open]");
   }
   let dialog = await load("success");
-  const target = dialog.getByLabel("To storage unit", { exact: true });
+  const target = dialog.getByRole("combobox", { name: "To storage unit", exact: true });
+  assert.match(await target.getAttribute("class"), /bg-red-50/);
+  assert.equal(await target.getAttribute("required"), "");
+  const emptyBackground = await target.evaluate((element) => getComputedStyle(element).backgroundColor);
   const options = await target.locator("option").allTextContents();
   assert(options.some((text) => text.includes("Room A / Destination drawer")));
   assert(
@@ -141,7 +144,10 @@ try {
     ),
   );
   await target.selectOption("00000000-0000-4000-8000-000000000003");
-  const quantity = dialog.getByLabel("Quantity to transfer", { exact: true });
+  assert.notEqual(await target.evaluate((element) => getComputedStyle(element).backgroundColor), emptyBackground);
+  const quantity = dialog.getByRole("spinbutton", { name: "Quantity to transfer", exact: true });
+  await quantity.fill("");
+  assert.match(await quantity.getAttribute("class"), /bg-red-50/);
   await quantity.fill("13");
   assert(
     await dialog
@@ -155,12 +161,19 @@ try {
     .fill("Synthetic relocation");
   await dialog.press("Escape");
   await page.waitForFunction(() => !document.querySelector("dialog[open]"));
+  assert.equal(await page.evaluate(() => window.storageTransferTest.calls), 0);
+  assert(await page.getByRole("button", { name: "Transfer lot", exact: true }).evaluate((element) => element === document.activeElement));
   await page.getByRole("button", { name: "Transfer lot", exact: true }).click();
   dialog = page.locator("dialog[open]");
+  assert.equal(await dialog.getByRole("combobox", { name: "To storage unit", exact: true }).inputValue(), "00000000-0000-4000-8000-000000000003");
+  assert.equal(await dialog.getByRole("spinbutton", { name: "Quantity to transfer", exact: true }).inputValue(), "4");
   assert.equal(
     await dialog.getByRole("textbox", { name: /Reason/ }).inputValue(),
     "Synthetic relocation",
   );
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await page.getByRole("button", { name: "Transfer lot", exact: true }).click();
+  assert.equal(await dialog.getByRole("textbox", { name: /Reason/ }).inputValue(), "Synthetic relocation");
   for (let index = 0; index < 18; index++) {
     await page.keyboard.press(index < 9 ? "Tab" : "Shift+Tab");
     assert(
@@ -187,7 +200,7 @@ try {
   );
   dialog = await load("interrupted");
   await dialog
-    .getByLabel("To storage unit", { exact: true })
+    .getByRole("combobox", { name: "To storage unit", exact: true })
     .selectOption("00000000-0000-4000-8000-000000000003");
   await dialog
     .getByRole("textbox", { name: /Reason/ })
@@ -221,7 +234,7 @@ try {
   );
   dialog = await load("rejected");
   await dialog
-    .getByLabel("To storage unit", { exact: true })
+    .getByRole("combobox", { name: "To storage unit", exact: true })
     .selectOption("00000000-0000-4000-8000-000000000003");
   await dialog
     .getByRole("button", { name: "Confirm transfer", exact: true })

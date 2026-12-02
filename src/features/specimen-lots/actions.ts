@@ -150,35 +150,83 @@ function lotNoticeHref(
   return `/specimens/${specimenId}/lots/${lotId}?${params}`;
 }
 
-export async function moveSpecimenLotAction(
+/** Shared inventory command; adapters differ only in session navigation and success presentation. */
+async function executeLotTransfer(
   snapshot: LotSnapshot,
-  _previousState: MoveLotFormState,
   formData: FormData,
-): Promise<MoveLotFormState> {
-  await requireSession(snapshot);
-  const lot = lotSnapshotSchema.safeParse(snapshot);
+  inline: boolean,
+) {
   const parsed = readMoveLotForm(formData, snapshot.quantity, snapshot.storageUnitId);
-  if (!lot.success) return { values: parsed.values, message: INVALID_LOT_MESSAGE };
+  if (inline) {
+    if (!(await verifySession())) {
+      return {
+        state: {
+          values: parsed.values,
+          message: "Your session expired. Sign in again, then refresh Storage before transferring.",
+        },
+      };
+    }
+  } else {
+    await requireSession(snapshot);
+  }
+  const lot = lotSnapshotSchema.safeParse(snapshot);
+  if (!lot.success) {
+    return { state: { values: parsed.values, message: INVALID_LOT_MESSAGE } };
+  }
   if (!parsed.result.success) {
     return {
-      values: parsed.values,
-      errors: parsed.result.error.flatten().fieldErrors,
-      message: "Check the highlighted fields before moving the lot.",
+      state: {
+        values: parsed.values,
+        errors: parsed.result.error.flatten().fieldErrors,
+        message: "Check the highlighted transfer fields.",
+      },
     };
   }
 
   let result;
   try {
-    result = await moveSpecimenLot(lot.data.specimenId, lot.data.lotId, parsed.result.data);
+    result = await moveSpecimenLot(
+      lot.data.specimenId, lot.data.lotId, parsed.result.data, AbortSignal.timeout(20_000),
+    );
+    if (
+      result.operation !== "MOVEMENT" || result.sourceLot.id !== lot.data.lotId ||
+      result.sourceLot.specimenId !== lot.data.specimenId ||
+      result.targetLot.specimenId !== lot.data.specimenId ||
+      result.targetLot.storageUnitId !== parsed.result.data.targetStorageUnitId ||
+      result.transaction.quantityAffected !== parsed.result.data.quantity) {
+      throw new Error("The transfer receipt did not match the submitted operation.");
+    }
   } catch (error) {
-    return { values: parsed.values, message: lotOperationErrorMessage(failureOf(error), "move") };
+    const uncertain = !(error instanceof ApiError) || error.status >= 500 || error.status === 408;
+    return {
+      state: {
+        values: parsed.values,
+        requiresReview: uncertain || (error instanceof ApiError && error.status === 409),
+        message: uncertain
+          ? "We could not confirm whether the transfer finished. Your entries are kept. Refresh the contents and check lot history before making another transfer."
+          : lotOperationErrorMessage(failureOf(error), "move"),
+      },
+    };
   }
+  // Cache failure must never make a confirmed movement appear retryable.
+  // Storage delays its own refresh until the inline receipt is closed.
+  try { refreshLotPaths(lot.data.specimenId, !inline); } catch { /* Receipt remains authoritative. */ }
+  return { result, values: parsed.values, quantity: parsed.result.data.quantity };
+}
 
-  refreshLotPaths(lot.data.specimenId);
+export async function moveSpecimenLotAction(
+  snapshot: LotSnapshot,
+  previous: MoveLotFormState,
+  formData: FormData,
+): Promise<MoveLotFormState> {
+  if (previous.requiresReview) return previous;
+  const outcome = await executeLotTransfer(snapshot, formData, false);
+  if (outcome.state) return outcome.state;
+  const { result } = outcome;
   redirect(
-    lotNoticeHref(lot.data.specimenId, result.targetLot.id, {
+    lotNoticeHref(snapshot.specimenId, result.targetLot.id, {
       lot: "moved",
-      qty: result.transaction.quantityAffected ?? parsed.result.data.quantity,
+      qty: outcome.quantity,
       merged: result.mergedIntoExistingTarget,
       source: result.sourceDeactivated ? null : result.sourceLot.id,
       capacity: result.capacityWarning?.exceededBy,
@@ -194,37 +242,13 @@ export async function transferStorageLotAction(
 ): Promise<StorageTransferFormState> {
   // A movement is not idempotent. Never replay a confirmed or uncertain submission.
   if (previous.success || previous.requiresReview) return previous;
-  const parsed = readMoveLotForm(formData, snapshot.quantity, snapshot.storageUnitId);
-  if (!(await verifySession())) return { values: parsed.values, message: "Your session expired. Sign in again, then refresh Storage before transferring." };
-  const lot = lotSnapshotSchema.safeParse(snapshot);
-  if (!lot.success) return { values: parsed.values, message: INVALID_LOT_MESSAGE };
-  if (!parsed.result.success) return { values: parsed.values, errors: parsed.result.error.flatten().fieldErrors, message: "Check the highlighted transfer fields." };
-
-  let result;
-  try {
-    result = await moveSpecimenLot(lot.data.specimenId, lot.data.lotId, parsed.result.data, AbortSignal.timeout(20_000));
-    if (result.operation !== "MOVEMENT" || result.sourceLot.id !== lot.data.lotId ||
-      result.sourceLot.specimenId !== lot.data.specimenId || result.targetLot.specimenId !== lot.data.specimenId ||
-      result.targetLot.storageUnitId !== parsed.result.data.targetStorageUnitId ||
-      result.transaction.quantityAffected !== parsed.result.data.quantity) {
-      throw new Error("The transfer receipt did not match the submitted operation.");
-    }
-  } catch (error) {
-    const uncertain = !(error instanceof ApiError) || error.status >= 500 || error.status === 408;
-    return {
-      values: parsed.values,
-      requiresReview: uncertain || (error instanceof ApiError && error.status === 409),
-      message: uncertain
-        ? "We could not confirm whether the transfer finished. Your entries are kept. Close this dialog to refresh the contents and check lot history before making another transfer."
-        : lotOperationErrorMessage(failureOf(error), "move"),
-    };
-  }
-  // Revalidation must not turn a confirmed transfer into a retryable failure.
-  try { refreshLotPaths(lot.data.specimenId, false); } catch { /* The dialog refreshes on close. */ }
+  const outcome = await executeLotTransfer(snapshot, formData, true);
+  if (outcome.state) return outcome.state;
+  const { result } = outcome;
   return {
-    values: parsed.values,
+    values: outcome.values,
     success: {
-      quantity: result.transaction.quantityAffected ?? parsed.result.data.quantity,
+      quantity: outcome.quantity,
       remaining: result.sourceDeactivated ? 0 : result.sourceLot.quantity,
       merged: result.mergedIntoExistingTarget,
       ...(result.capacityWarning ? { quantityWarning: true } : {}),

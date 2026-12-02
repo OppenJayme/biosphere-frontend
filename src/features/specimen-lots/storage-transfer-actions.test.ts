@@ -12,7 +12,7 @@ vi.mock("@/lib/session", () => ({
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { verifySession } from "@/lib/session";
-import { transferStorageLotAction, type LotSnapshot } from "./actions";
+import { moveSpecimenLotAction, transferStorageLotAction, type LotSnapshot } from "./actions";
 import {
   emptyMoveLotValues,
   type StorageTransferFormState,
@@ -83,6 +83,48 @@ beforeEach(() => {
   vi.mocked(verifySession).mockResolvedValue({ id: "curator" } as Awaited<
     ReturnType<typeof verifySession>
   >);
+});
+
+describe("lot-page and Storage adapters share transfer behavior", () => {
+  it.each([400, 401, 403, 404, 409, 408, 500, 503])(
+    "returns the same HTTP %i result and retains entries on both screens",
+    async (status) => {
+      fetchMock.mockImplementation(() => Promise.resolve(Response.json({}, { status })));
+      const inline = await transferStorageLotAction(snapshot, initial, data());
+      const page = await moveSpecimenLotAction(snapshot, initial, data());
+      expect(page).toEqual(inline);
+      expect(page.values.reason).toBe("Drawer reorganization");
+      expect(redirect).not.toHaveBeenCalled();
+      if (page.requiresReview) {
+        await moveSpecimenLotAction(snapshot, page, data());
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+      }
+    },
+  );
+  it("rejects invalid quantity before forwarding from either screen", async () => {
+    expect(await moveSpecimenLotAction(snapshot, initial, data("13"))).toEqual(
+      await transferStorageLotAction(snapshot, initial, data("13")),
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+  it("requires review of a mismatched receipt on the lot page too", async () => {
+    const response = receipt();
+    response.targetLot.storageUnitId = id(9);
+    fetchMock.mockResolvedValue(Response.json(response));
+    const result = await moveSpecimenLotAction(snapshot, initial, data());
+    expect(result.requiresReview).toBe(true);
+    expect(redirect).not.toHaveBeenCalled();
+  });
+  it("keeps the lot-page success redirect and refreshes Storage after a confirmed move", async () => {
+    fetchMock.mockResolvedValue(Response.json(receipt(true)));
+    vi.mocked(redirect).mockImplementationOnce(() => { throw new Error("NEXT_REDIRECT"); });
+    await expect(moveSpecimenLotAction(snapshot, initial, data())).rejects.toThrow("NEXT_REDIRECT");
+    expect(redirect).toHaveBeenCalledWith(
+      `/specimens/${id(1)}/lots/${id(6)}?lot=moved&qty=4&merged=1&source=${id(2)}`,
+    );
+    expect(revalidatePath).toHaveBeenCalledWith("/storage");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("in-place storage transfer through real request/response adapter", () => {
