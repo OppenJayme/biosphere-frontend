@@ -13,7 +13,7 @@ import { requestInvitationAction } from "@/features/account-invitations/actions"
 import { emptyRequestValues, type InvitationRequestState } from "@/features/account-invitations/form";
 import { FULL_NAME_MAX_LENGTH } from "@/features/user-accounts/form";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
-import { RequiredMark, REQUIRED_FIELD_CLASS } from "@/components/ui/Field";
+import { RequiredMark } from "@/components/ui/RequiredMark";
 import { PAGE_ACTION_PRIMARY } from "@/components/curator/PageHeader";
 
 const inputClasses =
@@ -133,7 +133,7 @@ export function InviteCuratorDialog() {
               Only invite someone the museum&apos;s approved onboarding procedure authorizes as a curator.
             </p>
 
-            <div className={REQUIRED_FIELD_CLASS}>
+            <div>
               <label htmlFor={id("fullName")} className="text-xs font-medium text-zinc-700">
                 Full name
                 <RequiredMark />
@@ -145,14 +145,13 @@ export function InviteCuratorDialog() {
                 maxLength={FULL_NAME_MAX_LENGTH}
                 autoComplete="off"
                 aria-required="true"
-                placeholder=" "
                 className={inputClasses}
                 {...invalidProps(id("fullName-error"), errors.fullName)}
               />
               <FieldMessage id={id("fullName-error")} message={errors.fullName} />
             </div>
 
-            <div className={REQUIRED_FIELD_CLASS}>
+            <div>
               <label htmlFor={id("email")} className="text-xs font-medium text-zinc-700">
                 Email address
                 <RequiredMark />
@@ -165,7 +164,6 @@ export function InviteCuratorDialog() {
                 maxLength={255}
                 autoComplete="off"
                 aria-required="true"
-                placeholder=" "
                 className={inputClasses}
                 {...invalidProps(id("email-error"), errors.email)}
               />

@@ -14,7 +14,7 @@ import { Panel } from "@/components/dashboard/Panel";
 import { SearchIcon } from "@/components/icons";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { FilterChips } from "@/components/ui/FilterChips";
-import { RequiredMark, REQUIRED_FIELD_CLASS } from "@/components/ui/Field";
+import { RequiredMark } from "@/components/ui/RequiredMark";
 import { ModalButton } from "@/components/ui/ModalButton";
 import { TablePagination } from "@/components/ui/TablePagination";
 import { notify, reportActionDone, useResultToast } from "@/components/ui/toast";
@@ -130,20 +130,19 @@ function OnboardCuratorForm({ bootstrapAvailable }: { bootstrapAvailable: boolea
       </p>
       {/* key resets the uncontrolled inputs after a successful invite. */}
       <form key={state.success ?? "form"} action={action} className="grid gap-3 sm:grid-cols-2">
-        <label className={`text-xs font-medium text-zinc-700 ${REQUIRED_FIELD_CLASS}`}>
+        <label className="text-xs font-medium text-zinc-700">
           Full name
           <RequiredMark />
           <input
             name="fullName"
             defaultValue={state.values.fullName}
             required
-            placeholder=" "
             maxLength={255}
             autoComplete="off"
             className={inputClasses}
           />
         </label>
-        <label className={`text-xs font-medium text-zinc-700 ${REQUIRED_FIELD_CLASS}`}>
+        <label className="text-xs font-medium text-zinc-700">
           Email address
           <RequiredMark />
           <input
@@ -151,7 +150,6 @@ function OnboardCuratorForm({ bootstrapAvailable }: { bootstrapAvailable: boolea
             type="email"
             defaultValue={state.values.email}
             required
-            placeholder=" "
             autoComplete="off"
             className={inputClasses}
           />
@@ -248,7 +246,7 @@ function CuratorStatusForm({ curator }: { curator: CuratorAccount }) {
   );
 
   return (
-    <form action={formAction} className={`space-y-2 ${REQUIRED_FIELD_CLASS}`}>
+    <form action={formAction} className="space-y-2">
       <input type="hidden" name="status" value={deactivating ? "INACTIVE" : "ACTIVE"} />
       <label htmlFor={reasonId} className="block text-xs font-medium text-zinc-700">
         Formal authorization
@@ -480,7 +478,7 @@ function CuratorHandoverForm({ curators }: { curators: CuratorAccount[] }) {
   return (
     // key resets the form after a successful handover.
     <form key={state.success ?? "handover"} action={action} className="grid gap-3 sm:grid-cols-2">
-      <label className={`text-xs font-medium text-zinc-700 ${REQUIRED_FIELD_CLASS}`}>
+      <label className="text-xs font-medium text-zinc-700">
         Curator who is leaving
         <RequiredMark />
         <select name="outgoingCuratorId" defaultValue="" aria-required="true" className={inputClasses}>
@@ -494,7 +492,7 @@ function CuratorHandoverForm({ curators }: { curators: CuratorAccount[] }) {
           ))}
         </select>
       </label>
-      <label className={`text-xs font-medium text-zinc-700 ${REQUIRED_FIELD_CLASS}`}>
+      <label className="text-xs font-medium text-zinc-700">
         Successor
         <RequiredMark />
         <select name="successorCuratorId" defaultValue="" aria-required="true" className={inputClasses}>
@@ -508,7 +506,7 @@ function CuratorHandoverForm({ curators }: { curators: CuratorAccount[] }) {
           ))}
         </select>
       </label>
-      <div className={`sm:col-span-2 ${REQUIRED_FIELD_CLASS}`}>
+      <div className="sm:col-span-2">
         <label htmlFor={reasonId} className="block text-xs font-medium text-zinc-700">
           Formal authorization
           <RequiredMark />

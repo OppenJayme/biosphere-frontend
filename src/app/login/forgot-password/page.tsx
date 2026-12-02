@@ -51,7 +51,6 @@ export default async function ForgotPasswordPage({
             type="email"
             autoComplete="email"
             required
-            placeholder=" "
             icon={<MailIcon className="h-4 w-4" />}
           />
         </Field>

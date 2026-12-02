@@ -6,6 +6,7 @@ import Link from "next/link";
 import { InactivityGuard } from "@/components/auth/InactivityGuard";
 import { DeveloperChrome } from "@/components/developer/DeveloperChrome";
 import { AppToaster } from "@/components/ui/toast";
+import { RequiredFieldWatcher } from "@/components/ui/RequiredFieldWatcher";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { signOut } from "@/features/auth/actions";
 import { getDeveloperAccess } from "@/features/developer/session";
@@ -45,6 +46,7 @@ export default async function DeveloperLayout({ children }: { children: ReactNod
       <body className="min-h-full bg-workspace font-sans text-zinc-900">
         <InactivityGuard />
         <AppToaster />
+        <RequiredFieldWatcher />
         <DeveloperChrome
           account={
             <>

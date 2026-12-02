@@ -354,28 +354,3 @@ html:has(> body.site) {
     transform: translateX(-24px);
   }
 }
-
-/* Required fields (components/ui/Field.tsx REQUIRED_FIELD_CLASS): a red border while empty,
-   back to normal once filled. Opt-in per field, so only forms that use it change. Text inputs
-   and textareas need a placeholder for :placeholder-shown; a select is empty while its ""
-   option is chosen; a file input is empty while its native `required` fails. Unlayered, so it
-   wins over the border and focus utilities while the field is still empty. */
-:is(.field-required, .field-required *):is(input, textarea):placeholder-shown,
-:is(.field-required, .field-required *):is(select):has(option[value=""]:checked),
-:is(.field-required, .field-required *):is(input[type="file"]):required:invalid,
-.field-required-box:has(:is(input, textarea):placeholder-shown) {
-  border-color: var(--color-red-600, #dc2626);
-}
-
-/* Its asterisk (Field.tsx RequiredMark) shows only while the field is still empty. */
-.field-required .required-mark {
-  display: none;
-}
-.field-required:has(
-    :is(input, textarea):placeholder-shown,
-    option[value=""]:checked,
-    input[type="file"]:required:invalid
-  )
-  .required-mark {
-  display: inline;
-}

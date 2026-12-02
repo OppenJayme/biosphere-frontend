@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { RequiredMark } from "@/components/ui/RequiredMark";
 
 export const fieldClasses =
   "mt-1.5 w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/70 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand aria-invalid:border-red-600 aria-invalid:focus:ring-red-600";
@@ -21,25 +22,6 @@ export function FieldError({ id, children }: { id: string; children: ReactNode }
   );
 }
 
-/**
- * Opts a field into the required-field highlight in globals.css: put it on an element that holds
- * both the control and its RequiredMark (a label or wrapper). While the control is empty it has a
- * red border and the asterisk shows; once filled, both go away. A text input or textarea needs a
- * placeholder (" " is enough) for CSS to see that it is empty.
- */
-export const REQUIRED_FIELD_CLASS = "field-required";
-
-/** The red asterisk after a required field's label. Hidden from screen readers, which already
- * announce the control's `required` or `aria-required`. Inside a REQUIRED_FIELD_CLASS element it
- * only shows while the field is empty. */
-export function RequiredMark() {
-  return (
-    <span aria-hidden="true" className="required-mark ml-0.5 font-semibold text-red-600">
-      *
-    </span>
-  );
-}
-
 export function Field({
   label,
   htmlFor,
@@ -52,13 +34,13 @@ export function Field({
   htmlFor: string;
   /** Marks the label "(optional)" so required fields don't each need an asterisk. */
   optional?: boolean;
-  /** Adds a red asterisk and the required-field highlight (see REQUIRED_FIELD_CLASS). */
+  /** Adds the shared RequiredMark, which also tints the field while it is blank (globals.css). */
   required?: boolean;
   error?: string;
   children: ReactNode;
 }) {
   return (
-    <div className={required ? REQUIRED_FIELD_CLASS : undefined}>
+    <div>
       <label htmlFor={htmlFor} className="block text-xs font-medium text-ink-muted">
         {label}
         {required && <RequiredMark />}
