@@ -60,5 +60,18 @@ export function storageUnitTypeChoices(parentType?: string, existingType = "") {
   }));
 }
 
+/**
+ * Units that may directly contain a new unit of `childType`, e.g. Furniture only inside a Space.
+ * With no type chosen yet every unit is offered; `keepId` (the current selection) always stays.
+ */
+export function storageParentChoices<T extends { id: string; unitType: string }>(
+  units: T[],
+  childType: string,
+  keepId = "",
+) {
+  if (!childType.trim()) return units;
+  return units.filter((unit) => unit.id === keepId || storageArrangementAllowed(unit.unitType, childType));
+}
+
 export const STORAGE_ARRANGEMENT_HINT =
   "A unit can sit inside any larger tier (Space › Furniture › Compartment › Container › Primary container), so a box may go directly in a cabinet, but a room cannot go inside a cabinet or vial. Boxes and other containers may nest. Other unit types are not restricted.";
