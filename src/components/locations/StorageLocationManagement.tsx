@@ -17,6 +17,7 @@ import {
   STORAGE_ARRANGEMENT_TIERS,
   STORAGE_TYPE_SUGGESTIONS,
   storageArrangementAllowed,
+  storageParentChoices,
   storageUnitTypeChoices,
   storageUnitTypeTier,
 } from "@/features/storage-locations/arrangement";
@@ -109,6 +110,7 @@ function StorageFields({
   const parent = parents.find((candidate) => candidate.id === parentId);
   const choices = storageUnitTypeChoices(parent?.unitType, values.unitType);
   const selectedType = choices.some((choice) => choice.value === unitType) ? unitType : "";
+  const parentChoices = storageParentChoices(parents, selectedType, parentId);
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <Field label="Storage unit label" name="label" defaultValue={values.label} placeholder="e.g. Cabinet A" required />
@@ -159,13 +161,17 @@ function StorageFields({
             setUnitType((current) => storageArrangementAllowed(nextParent?.unitType, current) ? current : "");
           }} className={`${inputClasses} mt-1`}>
             <option value="">Top level — no containing unit</option>
-            {parents.map((parent) => (
+            {parentChoices.map((parent) => (
               <option key={parent.id} value={parent.id}>
                 {storagePath(parents, parent.id).map((unit) => unit.label).join(" / ")} — {parent.unitType}
               </option>
             ))}
           </select>
-          <p className="mt-1 font-normal text-zinc-500">Choose the existing unit that will directly contain the new one.</p>
+          <p className="mt-1 font-normal text-zinc-500">
+            {selectedType
+              ? `Only units that can hold a ${selectedType} unit type are shown.`
+              : "Choose the existing unit that will directly contain the new one."}
+          </p>
         </div>
       )}
       <label className="flex items-center gap-2 text-sm text-zinc-700 sm:col-span-2">
