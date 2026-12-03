@@ -113,6 +113,10 @@ export function LocationWorkspace({
   );
   const hierarchy = useMemo(() => buildStorageHierarchy(activeUnits), [activeUnits]);
   const totals = useMemo(() => (occupancy ? storageTotals(units, occupancy) : null), [units, occupancy]);
+  const heldByUnit = useMemo(
+    () => (occupancy ? new Map(occupancy.map((entry) => [entry.id, entry.occupiedQuantity])) : null),
+    [occupancy],
+  );
   const [query, setQuery] = useState("");
 
   const selected = view.selected;
@@ -296,7 +300,7 @@ export function LocationWorkspace({
         <LocationHeader unit={selected} parent={path.length > 1 ? path[path.length - 2] : null} units={units} />
 
         {selected.holdsSpecimens ? (
-          <HoldingUnitOverview unit={selected} units={units} inventory={inventory} inventoryError={inventoryError} pending={dataPending} />
+          <HoldingUnitOverview unit={selected} units={units} occupancy={heldByUnit} inventory={inventory} inventoryError={inventoryError} pending={dataPending} />
         ) : (
           <ContainerStats unit={selected} inside={view.activeChildren} totals={selectedTotals} occupancyLoaded={Boolean(occupancy)} />
         )}
@@ -451,12 +455,14 @@ function ContainerStats({
 function HoldingUnitOverview({
   unit,
   units,
+  occupancy,
   inventory,
   inventoryError,
   pending,
 }: {
   unit: StorageUnit;
   units: StorageUnit[];
+  occupancy: ReadonlyMap<string, number> | null;
   inventory: StorageInventoryPage | null;
   inventoryError?: string;
   pending: boolean;
@@ -534,7 +540,7 @@ function HoldingUnitOverview({
                       <td className="px-4 py-2.5 pr-5">
                         {unit.archivedAt || specimen.status === "ARCHIVED" ? (
                           <Link href={`/specimens/${specimen.id}/lots/${lot.id}`} className="font-semibold text-forest-800 hover:underline">View lot</Link>
-                        ) : <StorageLotTransferDialog item={{ lot, specimen }} unit={unit} units={units} />}
+                        ) : <StorageLotTransferDialog item={{ lot, specimen }} unit={unit} units={units} occupancy={occupancy} />}
                       </td>
                     </tr>
                   ))}

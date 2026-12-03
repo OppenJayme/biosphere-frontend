@@ -221,7 +221,7 @@ describe("in-place storage transfer through real request/response adapter", () =
       expect(result.success).toBeUndefined();
     },
   );
-  it("reports an existing backend quantity warning without claiming physical fit", async () => {
+  it("confirms the transfer and ignores a legacy capacity warning (capacity retired 2026-12-03)", async () => {
     fetchMock.mockResolvedValue(
       Response.json({
         ...receipt(),
@@ -234,10 +234,11 @@ describe("in-place storage transfer through real request/response adapter", () =
         },
       }),
     );
-    expect(
-      (await transferStorageLotAction(snapshot, initial, data())).success
-        ?.quantityWarning,
-    ).toBe(true);
+    expect((await transferStorageLotAction(snapshot, initial, data())).success).toEqual({
+      quantity: expect.any(Number),
+      remaining: expect.any(Number),
+      merged: expect.any(Boolean),
+    });
   });
   it("does not repeat a confirmed transfer", async () => {
     const previous = {

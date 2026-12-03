@@ -88,7 +88,6 @@ export async function createSpecimenLotAction(
   redirect(
     lotNoticeHref(safeId.data, created.id, {
       lot: "created",
-      capacity: created.capacityWarning?.exceededBy,
     }),
   );
 }
@@ -229,7 +228,6 @@ export async function moveSpecimenLotAction(
       qty: outcome.quantity,
       merged: result.mergedIntoExistingTarget,
       source: result.sourceDeactivated ? null : result.sourceLot.id,
-      capacity: result.capacityWarning?.exceededBy,
     }),
   );
 }
@@ -251,7 +249,6 @@ export async function transferStorageLotAction(
       quantity: outcome.quantity,
       remaining: result.sourceDeactivated ? 0 : result.sourceLot.quantity,
       merged: result.mergedIntoExistingTarget,
-      ...(result.capacityWarning ? { quantityWarning: true } : {}),
     },
   };
 }
@@ -331,7 +328,6 @@ export async function adjustSpecimenLotQuantityAction(
     lotNoticeHref(lot.data.specimenId, lot.data.lotId, {
       lot: "adjusted",
       delta: result.quantityDelta,
-      capacity: result.capacityWarning?.exceededBy,
     }),
   );
 }

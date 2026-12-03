@@ -23,7 +23,8 @@ import {
   buildAssignableStorageUnitOptions,
   buildStorageUnitPathLabels,
 } from "@/features/specimen-lots/types";
-import { getSpecimen } from "@/features/specimens/api";
+import { getSpecimen, getSpecimenDetails } from "@/features/specimens/api";
+import { getStorageOccupancyLookup } from "@/features/storage-locations/api";
 import { ApiError } from "@/lib/api-client";
 import { verifySession } from "@/lib/session";
 
@@ -125,17 +126,21 @@ export default async function SpecimenLotPage({ params, searchParams }: Specimen
   if (search.page > totalPages) redirect(lotHistoryHref(lotPath, search, totalPages));
 
   // Labels and move destinations are secondary; the lot still renders if storage fails to load.
-  const storageUnits = await listAllStorageUnits().catch(() => null);
+  const [storageUnits, held, details] = await Promise.all([
+    listAllStorageUnits().catch(() => null),
+    getStorageOccupancyLookup(),
+    // Only for the storage-type hint on Move; the lot renders without it.
+    getSpecimenDetails(id).catch(() => null),
+  ]);
   const storageLabels = buildStorageUnitPathLabels(storageUnits ?? []);
   const destinations = storageUnits
-    ? buildAssignableStorageUnitOptions(storageUnits)
+    ? buildAssignableStorageUnitOptions(storageUnits, held)
     : null;
 
   const canOperate = lot.isActive && specimen.status !== "ARCHIVED";
   const specimenName =
     specimen.accessionNumber ?? specimen.scientificName ?? specimen.commonName ?? "Unnamed specimen";
   const notice = lotNotice(query);
-  const capacityExceededBy = positiveInt(firstValue(query.capacity));
   const locationLabel = storageLabels.get(lot.storageUnitId) ?? "Storage location unavailable";
 
   return (
@@ -187,17 +192,6 @@ export default async function SpecimenLotPage({ params, searchParams }: Specimen
         </div>
       )}
 
-      {capacityExceededBy && (
-        <div
-          role="status"
-          className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950"
-        >
-          <span className="font-semibold">Capacity warning:</span> {locationLabel} now holds{" "}
-          {plural(capacityExceededBy)} more than its configured capacity. The change was still
-          saved; review the storage location if this is unexpected.
-        </div>
-      )}
-
       <section className="rounded-xl border border-black/10 bg-white p-5">
         <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
           <Detail label={lot.isActive ? "Quantity" : "Last recorded quantity"} value={String(lot.quantity)} />
@@ -234,6 +228,7 @@ export default async function SpecimenLotPage({ params, searchParams }: Specimen
             storageNotes: lot.storageNotes,
           }}
           storageUnits={destinations}
+          preservationType={details?.provenance?.preservationType ?? null}
         />
       )}
 

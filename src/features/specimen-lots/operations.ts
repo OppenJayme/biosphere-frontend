@@ -69,7 +69,7 @@ export type MoveLotFormState = LotOperationFormState<MoveLotFormField> & {
   requiresReview?: boolean;
 };
 export type StorageTransferFormState = MoveLotFormState & {
-  success?: { quantity: number; remaining: number; merged: boolean; quantityWarning?: boolean };
+  success?: { quantity: number; remaining: number; merged: boolean };
 };
 
 export function emptyMoveLotValues(lotQuantity: number): Record<MoveLotFormField, string> {
