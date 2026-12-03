@@ -41,7 +41,7 @@ const submitClasses =
 type Tab = "move" | "condition" | "adjust" | "notes";
 
 const TABS: Array<{ id: Tab; label: string }> = [
-  { id: "move", label: "Move" },
+  { id: "move", label: "Transfer lot" },
   { id: "condition", label: "Change condition" },
   { id: "adjust", label: "Adjust quantity" },
   { id: "notes", label: "Storage notes" },
@@ -170,7 +170,7 @@ function MoveLotForm({
           No other active storage location can hold specimens.
         </div>
       )}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <fieldset disabled={pending || state.requiresReview} className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <label htmlFor="move-target" className="block text-xs font-medium text-zinc-700">
             Destination storage location <RequiredMark />
@@ -208,8 +208,13 @@ function MoveLotForm({
           errors={state.errors?.reason}
           placeholder="Optional context, e.g. drawer reorganization"
         />
-      </div>
+      </fieldset>
       <FormMessage message={state.message} />
+      {state.requiresReview && (
+        <p className="text-sm text-amber-900">
+          Refresh this page and check lot history before submitting another transfer.
+        </p>
+      )}
       <div className="flex justify-end">
         <ConfirmButton
           label="Move specimens"
@@ -218,7 +223,7 @@ function MoveLotForm({
           confirmLabel="Move specimens"
           pending={pending}
           pendingLabel="Moving specimens…"
-          disabled={destinations.length === 0}
+          disabled={destinations.length === 0 || state.requiresReview}
           className={submitClasses}
         />
       </div>
@@ -469,7 +474,7 @@ export function SpecimenLotOperations({
   const [tab, setTab] = useState<Tab>("move");
 
   return (
-    <section className="rounded-xl border border-black/10 bg-white p-5">
+    <section id="lot-operations" className="scroll-mt-24 rounded-xl border border-black/10 bg-white p-5">
       <h2 className="text-base font-semibold text-zinc-900">Inventory actions</h2>
       <div
         role="tablist"

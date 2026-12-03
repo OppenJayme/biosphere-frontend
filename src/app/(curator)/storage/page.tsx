@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { LocationWorkspace } from "@/components/locations/LocationWorkspace";
+import { StorageSpecimenFinder } from "@/components/locations/StorageSpecimenFinder";
+import { findStoredSpecimens, type StoredSpecimenSearch } from "@/features/storage-locations/specimen-finder";
 import { PageHeader } from "@/components/curator/PageHeader";
 import {
   getStorageInventory,
@@ -25,7 +27,7 @@ import { verifySession } from "@/lib/session";
 import { FlashToast } from "@/components/ui/toast";
 
 export const metadata: Metadata = {
-  title: "Locations",
+  title: "Specimen Storage",
 };
 
 type LocationPageProps = {
@@ -72,6 +74,17 @@ export default async function LocationPage({ searchParams }: LocationPageProps) 
   const requestedId = selectedResult.success ? selectedResult.data : undefined;
   const view = storageBrowserView(units, { selectedId: requestedId, archived: firstValue(params.archived) });
   const selectedId = view.selected?.id;
+  const find = (firstValue(params.find) ?? "").trim().slice(0, 100);
+  let found: StoredSpecimenSearch = null;
+  let finderError: string | undefined;
+  if (find.length >= 2 && !errorMessage) {
+    try {
+      found = await findStoredSpecimens(find, units);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) redirect("/login?from=/storage");
+      finderError = "Specimen storage search is unavailable. Check your connection and try again.";
+    }
+  }
 
   // Occupancy, inventory and lot activity are extras on top of the hierarchy: each loads on its
   // own, and a failure shows a note in its panel instead of hiding the location.
@@ -113,12 +126,13 @@ export default async function LocationPage({ searchParams }: LocationPageProps) 
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Locations"
-        description="Where specimens are kept: rooms, cabinets, drawers, shelves and boxes."
+        title="Specimen Storage"
+        description="Find stored specimens, review contents and track transfers between storage units."
       />
 
       {/* The outcome of the last action, shown once as a toast and then removed from the URL. */}
       <FlashToast message={notice ?? null} params="notice" />
+      {!errorMessage && <StorageSpecimenFinder search={find} selectedId={selectedId} showArchived={view.showArchived} result={found} error={finderError} />}
 
       <LocationWorkspace
         key={selectedId ?? "default"}

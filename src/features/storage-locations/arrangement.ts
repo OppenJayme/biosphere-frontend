@@ -31,5 +31,34 @@ export const STORAGE_UNIT_TYPE_SUGGESTIONS = STORAGE_ARRANGEMENT_TIERS.flatMap((
   tier.types.map((type) => type.charAt(0) + type.slice(1).toLowerCase().replace(/_/g, " ")),
 );
 
+function normalizedType(value: string) {
+  return value.trim().toUpperCase().replace(/[\s-]+/g, "_");
+}
+
+/** Zero-based tier shared by the picker, hierarchy guide and placement rule. */
+export function storageUnitTypeTier(value: string) {
+  return STORAGE_ARRANGEMENT_TIERS.findIndex((tier) => tier.types.some((type) => type === normalizedType(value)));
+}
+
+/** Same tier rules as the backend. Unknown types remain unrestricted there. */
+export function storageArrangementAllowed(parentType: string | undefined, childType: string) {
+  if (!parentType) return true;
+  const parent = storageUnitTypeTier(parentType);
+  const child = storageUnitTypeTier(childType);
+  return parent < 0 || child < 0 || child > parent || (parent === 3 && child === 3);
+}
+
+/** Offer only valid standard choices; preserve an existing custom type when editing. */
+export function storageUnitTypeChoices(parentType?: string, existingType = "") {
+  const choices: string[] = STORAGE_UNIT_TYPE_SUGGESTIONS.filter((type) => storageArrangementAllowed(parentType, type));
+  if (existingType.trim() && !STORAGE_UNIT_TYPE_SUGGESTIONS.some((type) => normalizedType(type) === normalizedType(existingType))) {
+    choices.push(existingType);
+  }
+  return choices.map((label) => ({
+    label,
+    value: normalizedType(label) === normalizedType(existingType) ? existingType : label,
+  }));
+}
+
 export const STORAGE_ARRANGEMENT_HINT =
   "A unit can sit inside any larger tier (Space › Furniture › Compartment › Container › Primary container), so a box may go directly in a cabinet, but a room cannot go inside a cabinet or vial. Boxes and other containers may nest. Other unit types are not restricted.";
