@@ -79,6 +79,19 @@ export async function getStorageOccupancySummary(): Promise<StorageOccupancy[]> 
   return result.data;
 }
 
+/**
+ * Specimens held per unit, for the placement pickers. Secondary information: null when the summary
+ * can't be loaded, and the pickers then simply leave the counts out.
+ */
+export async function getStorageOccupancyLookup(): Promise<Map<string, number> | null> {
+  try {
+    const summary = await getStorageOccupancySummary();
+    return new Map(summary.map((unit) => [unit.id, unit.occupiedQuantity]));
+  } catch {
+    return null;
+  }
+}
+
 /** At most this many lots are loaded for one unit (20 backend pages); a note says when more exist. */
 export const STORAGE_INVENTORY_MAX_LOTS = 2000;
 

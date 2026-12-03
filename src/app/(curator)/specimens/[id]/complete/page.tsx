@@ -5,6 +5,7 @@ import { z } from "zod";
 import { SpecimenRecordForm } from "@/components/specimens/SpecimenRecordForm";
 import { listActiveStorageUnits } from "@/features/specimen-lots/api";
 import { buildAssignableStorageUnitOptions } from "@/features/specimen-lots/types";
+import { getStorageOccupancyLookup } from "@/features/storage-locations/api";
 import { getSpecimenDetails, listCollections } from "@/features/specimens/api";
 import { specimenToFormValues } from "@/features/specimens/form";
 import { provenanceToFormValues } from "@/features/specimens/provenance-form";
@@ -34,7 +35,9 @@ export default async function CompleteSpecimenPage({ params }: CompleteSpecimenP
     [detail, collections, storageUnits] = await Promise.all([
       getSpecimenDetails(id),
       listCollections(),
-      listActiveStorageUnits().then(buildAssignableStorageUnitOptions),
+      Promise.all([listActiveStorageUnits(), getStorageOccupancyLookup()]).then(([units, held]) =>
+        buildAssignableStorageUnitOptions(units, held),
+      ),
     ]);
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) notFound();

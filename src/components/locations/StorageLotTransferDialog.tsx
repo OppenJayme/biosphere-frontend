@@ -12,6 +12,7 @@ import {
   useTransition,
 } from "react";
 import { CloseIcon, MoveIcon } from "@/components/icons";
+import { RequiredMark } from "@/components/ui/RequiredMark";
 import type { LotSnapshot } from "@/features/specimen-lots/actions";
 import { submitStorageTransfer } from "@/features/specimen-lots/storage-transfer";
 import {
@@ -32,10 +33,13 @@ export function StorageLotTransferDialog({
   item,
   unit,
   units,
+  occupancy = null,
 }: {
   item: StorageInventoryItem;
   unit: StorageUnit;
   units: StorageUnit[];
+  /** Specimens held per unit, shown beside each destination; null when unknown. */
+  occupancy?: ReadonlyMap<string, number> | null;
 }) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -134,6 +138,7 @@ export function StorageLotTransferDialog({
             item={item}
             unit={unit}
             units={units}
+            occupancy={occupancy}
             close={close}
             onPending={setWorking}
             onOutcome={() => {
@@ -150,6 +155,7 @@ function TransferForm({
   item,
   unit,
   units,
+  occupancy,
   close,
   onPending,
   onOutcome,
@@ -157,6 +163,7 @@ function TransferForm({
   item: StorageInventoryItem;
   unit: StorageUnit;
   units: StorageUnit[];
+  occupancy: ReadonlyMap<string, number> | null;
   close: () => void;
   onPending: (pending: boolean) => void;
   onOutcome: () => void;
@@ -204,9 +211,10 @@ function TransferForm({
           id: destination.id,
           path: path.map((part) => part.label).join(" / "),
           type: destination.storageType,
+          held: occupancy ? (occupancy.get(destination.id) ?? 0) : null,
         }))
         .sort((a, b) => a.path.localeCompare(b.path)),
-    [units, unit.id],
+    [units, unit.id, occupancy],
   );
   const selected = options.find((option) => option.id === targetId);
   const filtered = options.filter(
@@ -272,12 +280,6 @@ function TransferForm({
               Combined with an existing lot of the same specimen and condition.
             </p>
           )}
-          {state.success.quantityWarning && (
-            <p className="mt-2">
-              The destination exceeded its configured quantity threshold. This
-              does not measure physical space; review the placement.
-            </p>
-          )}
           <p className="mt-2">
             The specimen total is unchanged. The transfer is recorded in lot
             history.
@@ -316,23 +318,24 @@ function TransferForm({
                 htmlFor={`${id}-destination`}
                 className="text-sm font-semibold"
               >
-                To storage unit <span aria-hidden="true" className="text-red-600">*</span>
+                To storage unit
+                <RequiredMark />
               </label>
               <select
                 id={`${id}-destination`}
                 name="targetStorageUnitId"
                 required
                 value={targetId}
-                data-empty={!targetId}
                 onChange={(event) => setTargetId(event.target.value)}
                 aria-invalid={Boolean(state.errors?.targetStorageUnitId)}
                 aria-describedby={`${id}-destination-hint${state.errors?.targetStorageUnitId ? ` ${id}-targetStorageUnitId-error` : ""}`}
-                className={`${fieldClass} data-[empty=true]:border-red-200 data-[empty=true]:bg-red-50/40`}
+                className={fieldClass}
               >
                 <option value="">Choose a destination</option>
                 {filtered.map((option) => (
                   <option key={option.id} value={option.id}>
                     {option.path} · {option.type}
+                    {option.held != null && ` · ${option.held === 0 ? "empty" : `holds ${option.held}`}`}
                   </option>
                 ))}
               </select>
@@ -367,7 +370,8 @@ function TransferForm({
                   htmlFor={`${id}-quantity`}
                   className="text-sm font-semibold"
                 >
-                  Quantity to transfer <span aria-hidden="true" className="text-red-600">*</span>
+                  Quantity to transfer
+                  <RequiredMark />
                 </label>
                 <button
                   type="button"
@@ -393,7 +397,7 @@ function TransferForm({
                 aria-describedby={
                   state.errors?.quantity ? `${id}-quantity-error` : undefined
                 }
-                className={`${fieldClass} data-[empty=true]:border-red-200 data-[empty=true]:bg-red-50/40`}
+                className={fieldClass}
               />
               {error("quantity")}
             </div>

@@ -11,12 +11,15 @@ import {
 import type { StorageUnitOption } from "@/features/specimen-lots/types";
 import { ConditionField } from "@/components/specimens/ConditionField";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { StorageUnitSelect } from "@/components/locations/StorageUnitSelect";
 import { UnsavedChangesGuard } from "@/components/ui/UnsavedChangesGuard";
 import { RequiredMark } from "@/components/ui/RequiredMark";
 
 type SpecimenLotCreationFormProps = {
   specimenId: string;
   storageUnits: StorageUnitOption[];
+  /** The specimen's preservation type, for suggesting fitting storage. */
+  preservationType?: string | null;
 };
 
 const inputClasses =
@@ -35,6 +38,7 @@ function FieldError({ field, errors }: { field: CreateLotFormField; errors?: str
 export function SpecimenLotCreationForm({
   specimenId,
   storageUnits,
+  preservationType = null,
 }: SpecimenLotCreationFormProps) {
   const action = createSpecimenLotAction.bind(null, specimenId);
   const [state, formAction, pending] = useActionState<CreateLotFormState, FormData>(
@@ -76,25 +80,20 @@ export function SpecimenLotCreationForm({
             <label htmlFor="storageUnitId" className="block text-xs font-medium text-zinc-700">
               Storage location <RequiredMark />
             </label>
-            <select
+            <StorageUnitSelect
+              key={state.values.storageUnitId}
               id="storageUnitId"
               name="storageUnitId"
               required
               disabled={!hasStorageUnits}
+              options={storageUnits}
               defaultValue={state.values.storageUnitId}
-              aria-invalid={Boolean(state.errors?.storageUnitId?.length)}
-              aria-describedby={
-                state.errors?.storageUnitId?.length ? "storageUnitId-error" : undefined
-              }
+              preservationType={preservationType}
+              placeholder="Select an active storage location"
+              invalid={Boolean(state.errors?.storageUnitId?.length)}
+              describedBy={state.errors?.storageUnitId?.length ? "storageUnitId-error" : undefined}
               className={inputClasses}
-            >
-              <option value="">Select an active storage location</option>
-              {storageUnits.map((unit) => (
-                <option key={unit.id} value={unit.id}>
-                  {unit.label}
-                </option>
-              ))}
-            </select>
+            />
             <FieldError field="storageUnitId" errors={state.errors?.storageUnitId} />
           </div>
 

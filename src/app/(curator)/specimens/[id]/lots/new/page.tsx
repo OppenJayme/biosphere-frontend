@@ -5,6 +5,7 @@ import { z } from "zod";
 import { SpecimenLotCreationForm } from "@/components/specimens/SpecimenLotCreationForm";
 import { listActiveStorageUnits } from "@/features/specimen-lots/api";
 import { buildAssignableStorageUnitOptions } from "@/features/specimen-lots/types";
+import { getStorageOccupancyLookup } from "@/features/storage-locations/api";
 import { getSpecimenDetails } from "@/features/specimens/api";
 import { ApiError } from "@/lib/api-client";
 import { verifySession } from "@/lib/session";
@@ -48,7 +49,8 @@ export default async function NewSpecimenLotPage({ params }: NewSpecimenLotPageP
 
   let storageUnits;
   try {
-    storageUnits = buildAssignableStorageUnitOptions(await listActiveStorageUnits());
+    const [units, held] = await Promise.all([listActiveStorageUnits(), getStorageOccupancyLookup()]);
+    storageUnits = buildAssignableStorageUnitOptions(units, held);
   } catch {
     return (
       <LoadError
@@ -78,7 +80,11 @@ export default async function NewSpecimenLotPage({ params }: NewSpecimenLotPageP
           Assign an initial quantity to its verified physical storage location and condition.
         </p>
       </header>
-      <SpecimenLotCreationForm specimenId={id} storageUnits={storageUnits} />
+      <SpecimenLotCreationForm
+        specimenId={id}
+        storageUnits={storageUnits}
+        preservationType={detail.provenance?.preservationType ?? null}
+      />
     </div>
   );
 }
