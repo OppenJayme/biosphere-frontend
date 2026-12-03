@@ -1,5 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { storageArrangementAllowed, storageUnitTypeChoices } from "./arrangement";
+import { storageArrangementAllowed, storageParentChoices, storageUnitTypeChoices } from "./arrangement";
+
+describe("type-aware containing units", () => {
+  const units = [
+    { id: "room", unitType: "Storeroom" },
+    { id: "cabinet", unitType: "Cabinet" },
+    { id: "drawer", unitType: "Drawer" },
+    { id: "jar", unitType: "Jar" },
+    { id: "slide", unitType: "Slide" },
+  ];
+  const ids = (childType: string, keepId?: string) => storageParentChoices(units, childType, keepId).map((unit) => unit.id);
+
+  it("offers only spaces for furniture", () => {
+    expect(ids("Cabinet")).toEqual(["room"]);
+  });
+  it("offers larger tiers and nesting containers for a container", () => {
+    expect(ids("Box")).toEqual(["room", "cabinet", "drawer", "jar"]);
+  });
+  it("offers every unit until a type is chosen and keeps the current selection", () => {
+    expect(ids("")).toEqual(units.map((unit) => unit.id));
+    expect(ids("Cabinet", "drawer")).toEqual(["room", "drawer"]);
+  });
+});
 
 describe("parent-aware storage types", () => {
   it("offers drawers and containers inside a cabinet, excluding rooms and furniture", () => {
