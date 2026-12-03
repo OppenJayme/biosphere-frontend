@@ -130,6 +130,7 @@ export function AcceptInviteClient() {
           label="New Password"
           autoComplete="new-password"
           required
+          markRequired={false}
           minLength={8}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -139,6 +140,7 @@ export function AcceptInviteClient() {
           label="Confirm New Password"
           autoComplete="new-password"
           required
+          markRequired={false}
           minLength={8}
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}

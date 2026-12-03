@@ -122,6 +122,8 @@ const PHRASES: Record<string, [past: string, base: string]> = {
   RESEND_CURATOR_INVITE: ["sent {t} a new invitation link", "send {t} a new invitation link"],
   // Developer handover (REQ-4.1-09): the record is the outgoing curator.
   HAND_OVER_CURATOR: ["recorded a handover from {t} to a successor", "record a handover from {t} to a successor"],
+  // Sent after a deactivation, reactivation or handover (2026-12-01); details say which.
+  SEND_ACCOUNT_STATUS_EMAIL: ["emailed {t} about an account status change", "email {t} about an account status change"],
   ONBOARD_CURATOR: ["set up {t} as a curator", "set up {t} as a curator"],
   // Invitation approval (2026-11-29): the record is the request, not an account.
   REQUEST_INVITATION: ["requested a new account invitation", "request a new account invitation"],

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Playfair_Display } from "next/font/google";
 import { PwaRegistration } from "@/components/pwa/PwaRegistration";
+import { RequiredFieldWatcher } from "@/components/ui/RequiredFieldWatcher";
 import "../globals.css";
 
 const geistSans = Geist({
@@ -29,6 +30,7 @@ export default function LoginLayout({ children }: LayoutProps<"/login">) {
     >
       <body className="min-h-full bg-white font-sans text-zinc-900">
         <PwaRegistration />
+        <RequiredFieldWatcher />
         {children}
       </body>
     </html>

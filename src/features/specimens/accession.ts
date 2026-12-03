@@ -27,6 +27,11 @@ export const accessionNumberAvailabilitySchema = z.object({
 
 export type AccessionNumberAvailability = z.infer<typeof accessionNumberAvailabilitySchema>;
 
+/** GET /specimens/next-accession-number: a preview of the next generated number, not reserved. */
+export const nextAccessionNumberSchema = z.object({
+  accessionNumber: z.string().trim().min(1).max(100),
+});
+
 const accessionConflictBodySchema = z.object({
   code: z.literal(ACCESSION_NUMBER_TAKEN),
   accessionNumber: z.string(),

@@ -15,7 +15,7 @@ import {
   setSpecimenPublicDisplayAction,
   type LifecycleActionState,
 } from "@/features/specimens/lifecycle-actions";
-import { archiveBlockReason, publicDisplayCommand } from "@/features/specimens/lifecycle";
+import { archiveBlockReason, missingRequirementLabel, publicDisplayCommand } from "@/features/specimens/lifecycle";
 import type { CatalogReadiness, SpecimenSummary } from "@/features/specimens/types";
 
 type SpecimenLifecyclePanelProps = {
@@ -142,7 +142,7 @@ function RestoreControl({ specimen, readiness }: Pick<SpecimenLifecyclePanelProp
             : "Would currently restore as Uncataloged. Missing requirements:"}</p>
           {readiness.missingRequirements.length > 0 && (
             <ul className="mt-2 list-disc space-y-1 pl-4">
-              {readiness.missingRequirements.map((label) => <li key={label}>{label}</li>)}
+              {readiness.missingRequirements.map((label) => <li key={label}>{missingRequirementLabel(label)}</li>)}
             </ul>
           )}
           <p className="mt-2">Requirements are checked again when you confirm.</p>

@@ -14,6 +14,8 @@ export const metadata: Metadata = {
 const ERROR_MESSAGES: Record<string, string> = {
   invalid_email: "Enter a valid email address.",
   session_expired: "That reset step expired. Request a new code.",
+  account_inactive:
+    "You cannot reset your password because your account has been deactivated. Please contact the Department.",
 };
 
 export default async function ForgotPasswordPage({

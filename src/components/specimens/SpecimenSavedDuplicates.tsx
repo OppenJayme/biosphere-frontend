@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getSpecimenPossibleDuplicates } from "@/features/specimens/api";
 import {
   duplicateCheckOutcome,
@@ -41,6 +42,14 @@ export async function SpecimenSavedDuplicates({ specimenId, trigger }: SpecimenS
           describe the same specimen.
         </p>
         <SpecimenDuplicateList duplicates={recheck.possibleDuplicates} />
+        {/* The review page compares records side by side and has the archive action (panel feedback, 2026-12-01). */}
+        <Link
+          href={`/specimens/duplicates?specimen=${specimenId}`}
+          className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-forest-700 px-3.5 py-2 text-sm font-semibold text-white hover:bg-forest-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700"
+        >
+          Review duplicates
+          <span aria-hidden="true">→</span>
+        </Link>
       </div>
     );
   }

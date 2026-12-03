@@ -17,6 +17,7 @@ import {
   type CollectionListQuery,
 } from "@/features/specimens/collection-management";
 import type { CollectionPage, MuseumCollection } from "@/features/specimens/types";
+import { RequiredMark } from "@/components/ui/RequiredMark";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 
 const inputClasses =
@@ -34,9 +35,12 @@ function CollectionCreateForm() {
       <p className="mt-1 text-sm text-zinc-600">
         Add a curator-approved collection name for assignment to specimen records.
       </p>
-      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-start">
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-end">
         <div className="min-w-0 flex-1">
-          <label htmlFor="new-collection-name" className="sr-only">Collection name</label>
+          <label htmlFor="new-collection-name" className="block text-xs font-medium text-zinc-700">
+            Collection name
+            <RequiredMark />
+          </label>
           <input
             id="new-collection-name"
             name="collectionName"
@@ -45,8 +49,8 @@ function CollectionCreateForm() {
             maxLength={255}
             aria-invalid={Boolean(state.error)}
             aria-describedby={state.error ? "new-collection-error" : undefined}
-            placeholder="Collection name"
-            className={inputClasses}
+            placeholder="e.g. Ornithology"
+            className={`mt-1 ${inputClasses}`}
           />
           {state.error && (
             <p id="new-collection-error" role="alert" className="mt-1 text-xs font-medium text-red-700">

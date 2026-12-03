@@ -29,7 +29,10 @@ type PageProps = { searchParams: Promise<Record<string, string | string[] | unde
 
 export default async function DuplicateReviewPage({ searchParams }: PageProps) {
   if (!(await verifySession())) redirect("/login?from=/specimens/duplicates");
-  const archived = (await searchParams).archived === "1";
+  const params = await searchParams;
+  const archived = params.archived === "1";
+  // Opened from a record's "Review duplicates" button: show that record's group first.
+  const focusId = typeof params.specimen === "string" ? params.specimen : null;
 
   let review;
   try {
@@ -51,6 +54,13 @@ export default async function DuplicateReviewPage({ searchParams }: PageProps) {
       </div>
     );
   }
+
+  const focusedGroup = focusId
+    ? review.groups.find((group) => group.records.some((record) => record.specimenId === focusId))
+    : undefined;
+  const orderedGroups = focusedGroup
+    ? [focusedGroup, ...review.groups.filter((group) => group !== focusedGroup)]
+    : review.groups;
 
   return (
     <div className="space-y-5">
@@ -88,8 +98,14 @@ export default async function DuplicateReviewPage({ searchParams }: PageProps) {
         </ul>
       </section>
 
-      {review.groups.map((group) => (
-        <ReviewGroup key={group.records.map((record) => record.specimenId).join(":")} group={group} />
+      {focusId && <FocusNotice found={focusedGroup !== undefined} focusId={focusId} />}
+
+      {orderedGroups.map((group) => (
+        <ReviewGroup
+          key={group.records.map((record) => record.specimenId).join(":")}
+          group={group}
+          focused={group === focusedGroup}
+        />
       ))}
     </div>
   );
@@ -109,7 +125,29 @@ function Header() {
   );
 }
 
-function ReviewGroup({ group }: { group: DuplicateReviewGroup }) {
+/**
+ * The record a curator came from. The groups use the same rule as the warning after a save, so a
+ * record without a group no longer has a possible duplicate (one of them was edited or archived).
+ */
+function FocusNotice({ found, focusId }: { found: boolean; focusId: string }) {
+  return found ? (
+    <p role="status" className="rounded-lg border border-forest-100 bg-forest-50 px-4 py-3 text-sm text-forest-900">
+      The record you came from is in the first group below.
+    </p>
+  ) : (
+    <div role="status" className="rounded-lg border border-black/10 bg-white px-4 py-3 text-sm text-zinc-700">
+      <p>
+        The record you came from no longer has a possible duplicate, so it isn&apos;t listed here. One of the
+        records may have been edited or archived since the warning.
+      </p>
+      <Link href={`/specimens/${focusId}`} className="mt-1 inline-block font-semibold text-forest-800 hover:underline">
+        Back to the record
+      </Link>
+    </div>
+  );
+}
+
+function ReviewGroup({ group, focused = false }: { group: DuplicateReviewGroup; focused?: boolean }) {
   const matched = matchedFieldsInGroup(group);
   const high = group.matches.some((match) => match.confidence === "HIGH");
   const title = group.records[0].commonName ?? group.records[0].scientificName ?? reviewRecordLabel(group.records[0]);
@@ -117,7 +155,7 @@ function ReviewGroup({ group }: { group: DuplicateReviewGroup }) {
   return (
     <section
       aria-label={`${group.records.length} possible duplicates: ${title}`}
-      className="rounded-xl border border-black/10 bg-white p-5"
+      className={`rounded-xl border bg-white p-5 ${focused ? "border-forest-700 ring-2 ring-forest-700/20" : "border-black/10"}`}
     >
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="font-serif text-lg font-semibold text-forest-900">{title}</h2>

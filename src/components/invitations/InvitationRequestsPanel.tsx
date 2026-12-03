@@ -36,6 +36,7 @@ import {
   type InvitationView,
 } from "@/features/account-invitations/types";
 import { avatarColor, initialsOf } from "@/features/user-accounts/view";
+import { RequiredMark } from "@/components/ui/RequiredMark";
 
 const ANCHOR = "invitation-approvals";
 
@@ -134,7 +135,7 @@ function RejectForm({ request }: { request: InvitationRequest }) {
     <form action={action} className="space-y-3">
       <div>
         <label htmlFor={reasonId} className="text-xs font-medium text-zinc-700">
-          Reason <span className="font-normal text-zinc-500">(required, shown to {request.requestedBy.fullName})</span>
+          Reason<RequiredMark /> <span className="font-normal text-zinc-500">(shown to {request.requestedBy.fullName})</span>
         </label>
         <textarea
           id={reasonId}

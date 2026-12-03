@@ -5,6 +5,7 @@ import { PublicFooter } from "@/components/layout/PublicFooter";
 import { FaqAssistantWidget } from "@/components/faq/FaqAssistantWidget";
 import { PwaRegistration } from "@/components/pwa/PwaRegistration";
 import { InviteLinkRedirect } from "@/components/auth/InviteLinkRedirect";
+import { RequiredFieldWatcher } from "@/components/ui/RequiredFieldWatcher";
 import "../globals.css";
 
 const geistSans = Geist({
@@ -50,6 +51,7 @@ export default function PublicLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <PwaRegistration />
+        <RequiredFieldWatcher />
         <InviteLinkRedirect />
         <PublicHeader />
         <main id="main" className="flex-1">

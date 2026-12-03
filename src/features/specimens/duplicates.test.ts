@@ -3,6 +3,7 @@ import {
   duplicateCheckCandidate,
   duplicateCheckOutcome,
   duplicateRecheckTrigger,
+  plainDuplicateMessage,
 } from "./duplicates";
 import {
   specimenCreateResultSchema,
@@ -152,5 +153,30 @@ describe("duplicateCheckCandidate", () => {
         commonName: "",
       }),
     ).toBeNull();
+  });
+});
+
+describe("plainDuplicateMessage", () => {
+  it("explains a shared accession number first, whatever else matches", () => {
+    expect(
+      plainDuplicateMessage({ confidence: "HIGH", matchedFields: ["ACCESSION_NUMBER", "COMMON_NAME"] }),
+    ).toMatch(/^Both records have the same accession number/);
+  });
+
+  it("names the shared provenance for a high-confidence match", () => {
+    expect(
+      plainDuplicateMessage({
+        confidence: "HIGH",
+        matchedFields: ["SCIENTIFIC_NAME", "COLLECTOR", "COLLECTION_DATE"],
+      }),
+    ).toBe(
+      "Same species, and the same collector and collection date. This may be the same specimen entered twice; if so, archive the extra record.",
+    );
+  });
+
+  it("says what would tell same-species records apart for a medium-confidence match", () => {
+    expect(
+      plainDuplicateMessage({ confidence: "MEDIUM", matchedFields: ["SCIENTIFIC_NAME", "COMMON_NAME"] }),
+    ).toMatch(/^Same species, and nothing recorded to tell them apart. If they are different specimens, add the collector or donor/);
   });
 });

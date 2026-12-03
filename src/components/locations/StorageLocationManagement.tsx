@@ -28,6 +28,7 @@ import type {
   StorageLocationMoveState,
 } from "@/features/storage-locations/management";
 import type { StorageUnit } from "@/features/storage-locations/types";
+import { RequiredMark } from "@/components/ui/RequiredMark";
 
 const inputClasses =
   "w-full rounded-lg border border-black/15 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-forest-700 focus:outline-none focus:ring-1 focus:ring-forest-700 disabled:cursor-not-allowed disabled:bg-zinc-100";
@@ -202,6 +203,7 @@ function Field({
   return (
     <label className="text-xs font-medium text-zinc-700">
       {label}
+      {required && <RequiredMark />}
       <input
         name={name}
         type={type}
