@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { SpecimenRecordForm } from "@/components/specimens/SpecimenRecordForm";
 import { listActiveStorageUnits } from "@/features/specimen-lots/api";
 import { buildAssignableStorageUnitOptions } from "@/features/specimen-lots/types";
+import { getStorageOccupancyLookup } from "@/features/storage-locations/api";
 import { listCollections } from "@/features/specimens/api";
 import { EMPTY_RECORD_FORM_VALUES } from "@/features/specimens/record-form";
 import { verifySession } from "@/lib/session";
@@ -20,7 +21,9 @@ export default async function NewSpecimenPage() {
   try {
     [collections, storageUnits] = await Promise.all([
       listCollections(),
-      listActiveStorageUnits().then(buildAssignableStorageUnitOptions),
+      Promise.all([listActiveStorageUnits(), getStorageOccupancyLookup()]).then(([units, held]) =>
+        buildAssignableStorageUnitOptions(units, held),
+      ),
     ]);
   } catch {
     return (

@@ -46,11 +46,21 @@ export type SpecimenLot = z.infer<typeof specimenLotSchema>;
 
 export type StorageUnitOption = {
   id: string;
+  /** Path plus type, e.g. "Room 1 › Cabinet A (DRAWER · Dry storage)". */
   label: string;
+  /** "Room 1 › Cabinet A"; optional so older callers and fixtures still fit. */
+  path?: string;
+  storageType?: string;
+  /** Specimens held directly in the unit (summed lot quantities); null when occupancy is unknown. */
+  held?: number | null;
 };
+
+/** Specimens held per unit id, from GET /storage-locations/occupancy-summary. */
+export type StorageOccupancyLookup = ReadonlyMap<string, number>;
 
 export function buildAssignableStorageUnitOptions(
   units: StorageUnit[],
+  occupancy?: StorageOccupancyLookup | null,
 ): StorageUnitOption[] {
   const byId = new Map(units.map((unit) => [unit.id, unit]));
 
@@ -72,10 +82,16 @@ export function buildAssignableStorageUnitOptions(
 
   return units
     .filter((unit) => unit.holdsSpecimens && unit.archivedAt === null)
-    .map((unit) => ({
-      id: unit.id,
-      label: `${pathFor(unit)} (${unit.unitType} · ${unit.storageType})`,
-    }))
+    .map((unit) => {
+      const path = pathFor(unit);
+      return {
+        id: unit.id,
+        label: `${path} (${unit.unitType} · ${unit.storageType})`,
+        path,
+        storageType: unit.storageType,
+        held: occupancy ? (occupancy.get(unit.id) ?? 0) : null,
+      };
+    })
     .sort((left, right) => left.label.localeCompare(right.label));
 }
 

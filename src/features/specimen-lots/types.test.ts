@@ -79,7 +79,26 @@ describe("assignable storage-unit options", () => {
       {
         id: cabinetId,
         label: "Museum › Room 1 › Cabinet A (CABINET · DRY_STORAGE)",
+        path: "Museum › Room 1 › Cabinet A",
+        storageType: "DRY_STORAGE",
+        held: null,
       },
+    ]);
+  });
+
+  it("adds what each unit holds when occupancy is known, and 0 for units with no lots", () => {
+    const drawerId = "10000000-0000-4000-8000-000000000005";
+    const boxId = "10000000-0000-4000-8000-000000000006";
+    const options = buildAssignableStorageUnitOptions(
+      [
+        unit({ id: drawerId, label: "Drawer 1", holdsSpecimens: true }),
+        unit({ id: boxId, label: "Box 1", holdsSpecimens: true }),
+      ],
+      new Map([[drawerId, 14]]),
+    );
+    expect(options.map(({ id, held }) => ({ id, held }))).toEqual([
+      { id: boxId, held: 0 },
+      { id: drawerId, held: 14 },
     ]);
   });
 

@@ -11,8 +11,6 @@ import type { StorageInventoryItem, StorageMovement, StorageOccupancy, StorageUn
 export type StorageTotals = {
   /** Specimens (summed lot quantities) in this unit and every active unit below it. */
   specimens: number;
-  /** Active units here or below that are over their capacity, by label. */
-  overCapacity: { id: string; label: string; occupied: number; capacity: number }[];
 };
 
 /**
@@ -35,10 +33,6 @@ export function storageTotals(units: StorageUnit[], occupancy: StorageOccupancy[
     const own = byUnit.get(unit.id);
     const result: StorageTotals = {
       specimens: own?.occupiedQuantity ?? 0,
-      overCapacity:
-        own && own.alertCount > 0 && own.capacity != null
-          ? [{ id: unit.id, label: unit.label, occupied: own.occupiedQuantity, capacity: own.capacity }]
-          : [],
     };
     // A malformed parent loop must not recurse forever; the hierarchy builder rejects it too.
     seen.add(unit.id);
@@ -46,7 +40,6 @@ export function storageTotals(units: StorageUnit[], occupancy: StorageOccupancy[
       if (seen.has(child.id)) continue;
       const sub = visit(child, seen);
       result.specimens += sub.specimens;
-      result.overCapacity.push(...sub.overCapacity);
     }
     totals.set(unit.id, result);
     return result;

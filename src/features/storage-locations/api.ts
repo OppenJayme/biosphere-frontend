@@ -79,6 +79,19 @@ export async function getStorageOccupancySummary(): Promise<StorageOccupancy[]> 
   return result.data;
 }
 
+/**
+ * Specimens held per unit, for the placement pickers. Secondary information: null when the summary
+ * can't be loaded, and the pickers then simply leave the counts out.
+ */
+export async function getStorageOccupancyLookup(): Promise<Map<string, number> | null> {
+  try {
+    const summary = await getStorageOccupancySummary();
+    return new Map(summary.map((unit) => [unit.id, unit.occupiedQuantity]));
+  } catch {
+    return null;
+  }
+}
+
 /** At most this many lots are loaded for one unit (20 backend pages); a note says when more exist. */
 export const STORAGE_INVENTORY_MAX_LOTS = 2000;
 
@@ -141,9 +154,9 @@ export async function updateStorageLocation(id: string, input: StorageLocationMu
       label: input.label,
       unitType: input.unitType,
       storageType: input.storageType,
-      size: input.size,
       holdsSpecimens: input.holdsSpecimens,
-      capacity: input.capacity,
+      // The workspace no longer edits legacy size/capacity. Omit these fields
+      // so changing a label or storage type cannot erase existing values.
     }),
   });
   return parseStorageUnitResponse(response, "updated");

@@ -52,11 +52,9 @@ describe("storageTotals", () => {
     expect(totals.has(ids.archived)).toBe(false);
   });
 
-  it("lists over-capacity units at and below a location", () => {
-    expect(totals.get(ids.room)?.overCapacity).toEqual([
-      { id: ids.drawerA, label: "Drawer 01", occupied: 120, capacity: 100 },
-    ]);
-    expect(totals.get(ids.drawerB)?.overCapacity).toEqual([]);
+  it("uses actual quantities regardless of legacy capacity warnings", () => {
+    const withoutCapacity = occupancy.map((entry) => ({ ...entry, capacity: null, alertCount: 0 }));
+    expect(storageTotals(units, withoutCapacity)).toEqual(totals);
   });
 });
 

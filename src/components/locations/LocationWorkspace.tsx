@@ -12,7 +12,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition, type ComponentType, type ReactNode, type SVGProps } from "react";
 import {
-  AlertTriangleIcon,
   ArchiveIcon,
   LayersIcon,
   LeafIcon,
@@ -30,7 +29,6 @@ import { storageBrowserHref, storageBrowserView } from "@/features/storage-locat
 import { buildStorageHierarchy, filterStorageUnits, storagePath } from "@/features/storage-locations/hierarchy";
 import {
   recentActivity,
-  specimenGroups,
   storageTotals,
   type ActivityEntry,
   type StorageTotals,
@@ -50,6 +48,7 @@ import {
   UpdateStorageLocationForm,
 } from "./StorageLocationManagement";
 import { StorageLifecycleBadge } from "./StorageLifecycleBadge";
+import { StorageLotTransferDialog } from "./StorageLotTransferDialog";
 
 type LocationWorkspaceProps = {
   units: StorageUnit[];
@@ -81,6 +80,7 @@ const actionBase =
 const actionClasses = `${actionBase} border-forest-700 bg-forest-700 text-white hover:bg-forest-800`;
 const archiveActionClasses = `${actionBase} border-red-700 bg-red-50 text-red-800 hover:bg-red-100`;
 const tableHeadClasses = "border-y border-black/5 bg-sage-50/60 text-zinc-500";
+const STORAGE_PAGE_SIZES = [5, 10, 25] as const;
 
 export function LocationWorkspace({
   units,
@@ -113,6 +113,10 @@ export function LocationWorkspace({
   );
   const hierarchy = useMemo(() => buildStorageHierarchy(activeUnits), [activeUnits]);
   const totals = useMemo(() => (occupancy ? storageTotals(units, occupancy) : null), [units, occupancy]);
+  const heldByUnit = useMemo(
+    () => (occupancy ? new Map(occupancy.map((entry) => [entry.id, entry.occupiedQuantity])) : null),
+    [occupancy],
+  );
   const [query, setQuery] = useState("");
 
   const selected = view.selected;
@@ -191,7 +195,7 @@ export function LocationWorkspace({
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search locations…"
+            placeholder="Filter storage units…"
             className="w-full rounded-lg border border-black/15 py-2 pl-9 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-forest-700 focus:outline-none focus:ring-1 focus:ring-forest-700"
           />
         </label>
@@ -258,18 +262,18 @@ export function LocationWorkspace({
         <div className="mt-3 border-t border-black/10 pt-3">
           <ModalButton
             key={`add-${selected.id}`}
-            title="Add storage location"
-            description={selected.archivedAt ? undefined : `Its parent starts as ${selected.label}; you can change it.`}
+            title="Add storage unit"
+            description="Choose a containing storage unit, or create a top-level unit."
             size="lg"
             className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-forest-700 bg-forest-700 px-3 py-2 text-sm font-semibold text-white hover:bg-forest-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700"
             label={
               <>
                 <PlusIcon className="h-4 w-4" />
-                Add Location
+                Add storage unit
               </>
             }
           >
-            <CreateStorageLocationForm units={units} parentId={selected.archivedAt ? "" : selected.id} />
+            <CreateStorageLocationForm units={units} parentId="" />
           </ModalButton>
         </div>
       </aside>
@@ -296,7 +300,7 @@ export function LocationWorkspace({
         <LocationHeader unit={selected} parent={path.length > 1 ? path[path.length - 2] : null} units={units} />
 
         {selected.holdsSpecimens ? (
-          <HoldingUnitOverview unit={selected} inventory={inventory} inventoryError={inventoryError} pending={dataPending} />
+          <HoldingUnitOverview unit={selected} units={units} occupancy={heldByUnit} inventory={inventory} inventoryError={inventoryError} pending={dataPending} />
         ) : (
           <ContainerStats unit={selected} inside={view.activeChildren} totals={selectedTotals} occupancyLoaded={Boolean(occupancy)} />
         )}
@@ -307,7 +311,7 @@ export function LocationWorkspace({
           !selected.holdsSpecimens && (
             <section className={`${cardClasses} p-5`}>
               <p className="text-sm text-zinc-500">
-                Nothing is inside {selected.label} yet. Use <span className="font-medium text-zinc-700">Add location inside</span> to
+                Nothing is inside {selected.label} yet. Use <span className="font-medium text-zinc-700">Add unit inside</span> to
                 add a cabinet, drawer, shelf or box.
               </p>
             </section>
@@ -362,12 +366,9 @@ function LocationHeader({ unit, parent, units }: { unit: StorageUnit; parent: St
             <TypeChip>{unit.unitType}</TypeChip>
             <StorageLifecycleBadge archived={archived} showActive />
           </div>
-          <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3 2xl:grid-cols-6">
-            <HeaderDetail label="Type">{unit.unitType}</HeaderDetail>
+          <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
             <HeaderDetail label="Storage type">{unit.storageType}</HeaderDetail>
-            <HeaderDetail label="Parent location">{parent?.label ?? "Top level"}</HeaderDetail>
-            <HeaderDetail label="Capacity">{unit.capacity === null ? "Not set" : unit.capacity.toLocaleString()}</HeaderDetail>
-            <HeaderDetail label="Size">{unit.size ?? "Not specified"}</HeaderDetail>
+            <HeaderDetail label="Inside">{parent?.label ?? "Top level"}</HeaderDetail>
             <HeaderDetail label="Holds specimens">{unit.holdsSpecimens ? "Yes" : "No"}</HeaderDetail>
           </dl>
         </div>
@@ -387,24 +388,24 @@ function LocationHeader({ unit, parent, units }: { unit: StorageUnit; parent: St
               className={actionClasses}
               label={<ActionLabel icon={PencilIcon}>Edit</ActionLabel>}
             >
-              <UpdateStorageLocationForm unit={unit} />
+              <UpdateStorageLocationForm unit={unit} units={units} />
             </ModalButton>
             <ModalButton
               key={`add-inside-${unit.id}`}
-              title={`Add a location inside ${unit.label}`}
+              title={`Add a storage unit inside ${unit.label}`}
               description="Every change is recorded in the audit log."
               size="lg"
               className={actionClasses}
-              label={<ActionLabel icon={PlusIcon}>Add location inside</ActionLabel>}
+              label={<ActionLabel icon={PlusIcon}>Add unit inside</ActionLabel>}
             >
-              <CreateStorageLocationForm units={units} parentId={unit.id} />
+              <CreateStorageLocationForm units={units} parentId={unit.id} fixedParent />
             </ModalButton>
             <ModalButton
               key={`move-${unit.id}`}
-              title={`Move ${unit.label}`}
-              description="Choose its new parent. The move is kept in its history."
+              title={`Move storage unit: ${unit.label}`}
+              description="Relocate the whole unit within the hierarchy. Its contents keep their assignments and use the updated path."
               className={actionClasses}
-              label={<ActionLabel icon={MoveIcon}>Move</ActionLabel>}
+              label={<ActionLabel icon={MoveIcon}>Move storage unit</ActionLabel>}
             >
               <MoveStorageLocationForm unit={unit} units={units} />
             </ModalButton>
@@ -437,22 +438,14 @@ function ContainerStats({
   totals: StorageTotals | undefined;
   occupancyLoaded: boolean;
 }) {
-  const alerts = totals?.overCapacity.length ?? 0;
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
-      <StatCard icon={LayersIcon} label="Locations inside" value={inside.length.toLocaleString()} note={`Directly inside ${unit.label}`} />
+    <div className="grid gap-3 sm:grid-cols-2">
+      <StatCard icon={LayersIcon} label="Storage units inside" value={inside.length.toLocaleString()} note={`Directly inside ${unit.label}`} />
       <StatCard
         icon={LeafIcon}
-        label="Total specimens"
+        label="Recorded specimen quantity"
         value={totals ? totals.specimens.toLocaleString() : occupancyLoaded ? "0" : "—"}
         note={occupancyLoaded ? "In every unit inside" : "Totals unavailable right now"}
-      />
-      <StatCard
-        icon={AlertTriangleIcon}
-        label="Over capacity"
-        value={occupancyLoaded ? alerts.toLocaleString() : "—"}
-        note={alerts === 1 ? "Unit above its capacity" : "Units above their capacity"}
-        tone={alerts > 0 ? "warning" : "default"}
       />
     </div>
   );
@@ -461,17 +454,21 @@ function ContainerStats({
 /** Stat cards, the specimen list and the category breakdown for a unit that holds specimen lots. */
 function HoldingUnitOverview({
   unit,
+  units,
+  occupancy,
   inventory,
   inventoryError,
   pending,
 }: {
   unit: StorageUnit;
+  units: StorageUnit[];
+  occupancy: ReadonlyMap<string, number> | null;
   inventory: StorageInventoryPage | null;
   inventoryError?: string;
   pending: boolean;
 }) {
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(5);
 
   if (pending) {
     return (
@@ -488,23 +485,15 @@ function HoldingUnitOverview({
     );
   }
 
-  const groups = specimenGroups(inventory.items);
-  const records = new Set(inventory.items.map((item) => item.specimen.id)).size;
   const partial = inventory.totalLots > inventory.items.length;
   const rows = inventory.items.slice((page - 1) * pageSize, page * pageSize);
 
   return (
     <>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <StatCard icon={LeafIcon} label="Total specimens" value={inventory.totalQuantity.toLocaleString()} note={`Stored in ${unit.label}`} />
-        <StatCard icon={ArchiveIcon} label="Specimen records" value={records.toLocaleString()} note="Catalogue records here" />
-        <StatCard icon={LayersIcon} label="Categories" value={groups.length.toLocaleString()} note="Kinds of specimen" />
-      </div>
-
       <section className={cardClasses} aria-labelledby="specimens-here-heading">
         <div className="flex flex-wrap items-baseline justify-between gap-2 px-5 pt-5">
           <h3 id="specimens-here-heading" className="text-sm font-semibold text-zinc-900">
-            Specimens in {unit.label}
+            Contents of {unit.label}
           </h3>
           {partial && (
             <p className="text-xs text-amber-800">
@@ -512,15 +501,19 @@ function HoldingUnitOverview({
             </p>
           )}
         </div>
+        <p className="px-5 pt-2 text-xs text-zinc-500">
+          {inventory.totalLots.toLocaleString()} active lots · {inventory.totalQuantity.toLocaleString()} specimens recorded.
+          Quantities do not measure available space.
+        </p>
         {inventory.items.length === 0 ? (
-          <p className="px-5 pb-5 pt-3 text-sm text-zinc-500">No specimens are stored here yet.</p>
+          <p className="px-5 pb-5 pt-3 text-sm text-zinc-500">No active specimen lots are recorded here. Check suitability and physical fit before placing specimens.</p>
         ) : (
           <>
             <div className="mt-3 overflow-x-auto">
-              <table className="w-full min-w-[46rem] text-left text-xs">
+              <table className="w-full min-w-[34rem] text-left text-xs">
                 <thead className={tableHeadClasses}>
                   <tr>
-                    {["Specimen", "Accession no.", "Scientific name", "Category", "Quantity", "Condition", "Status", "Last updated"].map((heading) => (
+                    {["Specimen", "Category", "Quantity", "Condition", "Action"].map((heading) => (
                       <th key={heading} scope="col" className="px-4 py-2.5 font-medium first:pl-5 last:pr-5">
                         {heading}
                       </th>
@@ -534,9 +527,9 @@ function HoldingUnitOverview({
                         <Link href={`/specimens/${specimen.id}`} className="font-semibold text-forest-800 hover:underline">
                           {specimen.commonName ?? specimen.scientificName ?? "Unnamed specimen"}
                         </Link>
+                        <p className="mt-1 text-zinc-500">{specimen.accessionNumber ?? "No accession number"}</p>
+                        {specimen.scientificName && <p className="mt-0.5 italic text-zinc-500">{specimen.scientificName}</p>}
                       </td>
-                      <td className="px-4 py-2.5 font-mono">{specimen.accessionNumber ?? <span className="font-sans text-zinc-400">None yet</span>}</td>
-                      <td className="px-4 py-2.5 italic">{specimen.scientificName ?? <span className="not-italic text-zinc-400">—</span>}</td>
                       <td className="px-4 py-2.5">{specimen.specimenCategory ?? <span className="text-zinc-400">—</span>}</td>
                       <td className="px-4 py-2.5 tabular-nums">{lot.quantity.toLocaleString()}</td>
                       <td className="px-4 py-2.5">
@@ -544,14 +537,18 @@ function HoldingUnitOverview({
                           {lot.conditionClass}
                         </span>
                       </td>
-                      <td className="px-4 py-2.5">{titleCase(specimen.status)}</td>
-                      <td className="whitespace-nowrap px-4 py-2.5 pr-5 text-zinc-500">{formatDateTime(lot.updatedAt)}</td>
+                      <td className="px-4 py-2.5 pr-5">
+                        {unit.archivedAt || specimen.status === "ARCHIVED" ? (
+                          <Link href={`/specimens/${specimen.id}/lots/${lot.id}`} className="font-semibold text-forest-800 hover:underline">View lot</Link>
+                        ) : <StorageLotTransferDialog item={{ lot, specimen }} unit={unit} units={units} occupancy={occupancy} />}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
             <TablePagination
+              sizes={STORAGE_PAGE_SIZES}
               className="border-t border-black/5 px-5 py-3"
               label={`Specimens in ${unit.label} pages`}
               noun="entries"
@@ -568,35 +565,12 @@ function HoldingUnitOverview({
         )}
       </section>
 
-      {groups.length > 0 && (
-        <section className={`${cardClasses} p-5`} aria-labelledby="specimen-groups-heading">
-          <div className="flex items-baseline justify-between gap-2">
-            <h3 id="specimen-groups-heading" className="text-sm font-semibold text-zinc-900">
-              Specimen groups
-            </h3>
-            <p className="text-xs text-zinc-500">Specimens by category</p>
-          </div>
-          {/* A plain category and count list: easier to scan than cards, and no bars to read. */}
-          <ul className="mt-3 grid gap-x-8 sm:grid-cols-2 xl:grid-cols-3">
-            {groups.map((group) => (
-              <li key={group.category} className="flex items-center justify-between gap-3 border-b border-black/5 py-2.5 text-sm">
-                <span className="flex min-w-0 items-center gap-2">
-                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-forest-600" aria-hidden="true" />
-                  <span className={`truncate ${group.category === "Uncategorized" ? "text-zinc-500" : "text-zinc-800"}`}>
-                    {group.category}
-                  </span>
-                </span>
-                <span className="font-semibold tabular-nums text-zinc-900">{group.quantity.toLocaleString()}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+
     </>
   );
 }
 
-/** The locations inside the selected one: a paged table and a layout of tiles. */
+/** Storage units inside the selected one, shown once in a paged table. */
 function ChildrenSection({
   parent,
   inside,
@@ -611,11 +585,9 @@ function ChildrenSection({
   onSelect: (id: string) => void;
 }) {
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(5);
   const insideCount = (id: string) => units.filter((unit) => unit.parentId === id && !unit.archivedAt).length;
   const rows = inside.slice((page - 1) * pageSize, page * pageSize);
-  const tiles = inside.slice(0, 7);
-  const hiddenTiles = inside.length - tiles.length;
 
   return (
     <>
@@ -627,7 +599,7 @@ function ChildrenSection({
           <table className="w-full min-w-[40rem] text-left text-xs">
             <thead className={tableHeadClasses}>
               <tr>
-                {["Location", "Type", "Storage type", "Locations inside", "Specimens", "Last updated"].map((heading) => (
+                {["Storage unit", "Unit type", "Storage classification", "Units inside", "Recorded quantity", "Last updated"].map((heading) => (
                   <th key={heading} scope="col" className="px-4 py-2.5 font-medium first:pl-5 last:pr-5">
                     {heading}
                   </th>
@@ -657,6 +629,7 @@ function ChildrenSection({
           </table>
         </div>
         <TablePagination
+          sizes={STORAGE_PAGE_SIZES}
           className="border-t border-black/5 px-5 py-3"
           label={`Locations inside ${parent.label} pages`}
           noun="locations"
@@ -671,43 +644,7 @@ function ChildrenSection({
         />
       </section>
 
-      <section className={`${cardClasses} p-5`} aria-labelledby="layout-heading">
-        <h3 id="layout-heading" className="text-sm font-semibold text-zinc-900">
-          Layout of {parent.label}
-        </h3>
-        <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-          {tiles.map((child) => {
-            const over = (totals?.get(child.id)?.overCapacity.length ?? 0) > 0;
-            return (
-              <li key={child.id}>
-                <button
-                  type="button"
-                  onClick={() => onSelect(child.id)}
-                  className={`flex h-full w-full flex-col rounded-lg border p-3 text-left hover:bg-sage-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-700 ${
-                    over ? "border-amber-400" : "border-forest-700/25"
-                  }`}
-                >
-                  <span className="flex items-start gap-2">
-                    <UnitTile small />
-                    <span className="min-w-0">
-                      <span className="block truncate text-xs font-semibold text-zinc-900">{child.label}</span>
-                      <span className="block truncate text-[0.6875rem] text-zinc-500">{child.storageType}</span>
-                    </span>
-                    {over && <AlertTriangleIcon className="ml-auto h-4 w-4 shrink-0 text-amber-600" aria-label="Over capacity" />}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-          {hiddenTiles > 0 && (
-            <li className="flex flex-col items-center justify-center rounded-lg border border-dashed border-black/15 p-3 text-center text-xs text-zinc-600">
-              <LayersIcon className="h-5 w-5 text-forest-700" />
-              <span className="mt-1 font-semibold">+ {hiddenTiles} more</span>
-              <span className="text-[0.6875rem] text-zinc-500">Listed in the table above</span>
-            </li>
-          )}
-        </ul>
-      </section>
+
     </>
   );
 }
@@ -731,7 +668,7 @@ function ActivitySection({
   pending: boolean;
 }) {
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(5);
   const shown = entries.slice((page - 1) * pageSize, page * pageSize);
   return (
     <section className={`${cardClasses} p-5`} aria-labelledby="activity-heading">
@@ -777,6 +714,7 @@ function ActivitySection({
           )}
           {entries.length > 0 && (
             <TablePagination
+              sizes={STORAGE_PAGE_SIZES}
               className="-mx-5 -mb-5 mt-2 border-t border-black/5 px-5 py-3"
               label={`Activity for ${unit.label} pages`}
               noun="entries"
@@ -895,10 +833,6 @@ function GroupHeading({ children, className = "" }: { children: string; classNam
 /** The location's own audit log. The id rides in a hidden filter, never the search box. */
 function locationHistoryHref(id: string) {
   return `/audit-logs?affectedRecordType=storage_unit&affectedRecordId=${encodeURIComponent(id)}`;
-}
-
-function titleCase(value: string) {
-  return value.charAt(0) + value.slice(1).toLowerCase();
 }
 
 function formatDateTime(value: string): string {

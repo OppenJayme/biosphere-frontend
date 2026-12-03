@@ -9,6 +9,7 @@
 import { useActionState, useRef, useState } from "react";
 import { ConditionField } from "@/components/specimens/ConditionField";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { StorageUnitSelect } from "@/components/locations/StorageUnitSelect";
 import { UnsavedChangesGuard, confirmLeave } from "@/components/ui/UnsavedChangesGuard";
 import {
   adjustSpecimenLotQuantityAction,
@@ -41,7 +42,7 @@ const submitClasses =
 type Tab = "move" | "condition" | "adjust" | "notes";
 
 const TABS: Array<{ id: Tab; label: string }> = [
-  { id: "move", label: "Move" },
+  { id: "move", label: "Transfer lot" },
   { id: "condition", label: "Change condition" },
   { id: "adjust", label: "Adjust quantity" },
   { id: "notes", label: "Storage notes" },
@@ -147,9 +148,11 @@ function OptionalReasonField({
 function MoveLotForm({
   lot,
   storageUnits,
+  preservationType,
 }: {
   lot: LotSnapshot;
   storageUnits: StorageUnitOption[];
+  preservationType: string | null;
 }) {
   const [state, formAction, pending] = useActionState<MoveLotFormState, FormData>(
     moveSpecimenLotAction.bind(null, lot),
@@ -170,28 +173,25 @@ function MoveLotForm({
           No other active storage location can hold specimens.
         </div>
       )}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <fieldset disabled={pending || state.requiresReview} className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <label htmlFor="move-target" className="block text-xs font-medium text-zinc-700">
             Destination storage location <RequiredMark />
           </label>
-          <select
+          <StorageUnitSelect
+            key={state.values.targetStorageUnitId}
             id="move-target"
             name="targetStorageUnitId"
             required
             disabled={destinations.length === 0}
+            options={destinations}
             defaultValue={state.values.targetStorageUnitId}
-            aria-invalid={Boolean(state.errors?.targetStorageUnitId?.length)}
-            aria-describedby={describedBy("move-target", state.errors?.targetStorageUnitId)}
+            preservationType={preservationType}
+            placeholder="Select a destination"
+            invalid={Boolean(state.errors?.targetStorageUnitId?.length)}
+            describedBy={describedBy("move-target", state.errors?.targetStorageUnitId)}
             className={inputClasses}
-          >
-            <option value="">Select a destination</option>
-            {destinations.map((unit) => (
-              <option key={unit.id} value={unit.id}>
-                {unit.label}
-              </option>
-            ))}
-          </select>
+          />
           <FieldError id="move-target" errors={state.errors?.targetStorageUnitId} />
         </div>
         <QuantityField
@@ -208,8 +208,13 @@ function MoveLotForm({
           errors={state.errors?.reason}
           placeholder="Optional context, e.g. drawer reorganization"
         />
-      </div>
+      </fieldset>
       <FormMessage message={state.message} />
+      {state.requiresReview && (
+        <p className="text-sm text-amber-900">
+          Refresh this page and check lot history before submitting another transfer.
+        </p>
+      )}
       <div className="flex justify-end">
         <ConfirmButton
           label="Move specimens"
@@ -218,7 +223,7 @@ function MoveLotForm({
           confirmLabel="Move specimens"
           pending={pending}
           pendingLabel="Moving specimens…"
-          disabled={destinations.length === 0}
+          disabled={destinations.length === 0 || state.requiresReview}
           className={submitClasses}
         />
       </div>
@@ -461,15 +466,18 @@ function LotNotesForm({ lot }: { lot: LotSnapshot }) {
 export function SpecimenLotOperations({
   lot,
   storageUnits,
+  preservationType = null,
 }: {
   lot: LotSnapshot;
   /** Null when storage locations could not be loaded; moves are then unavailable. */
   storageUnits: StorageUnitOption[] | null;
+  /** The specimen's preservation type, for suggesting fitting destinations on Move. */
+  preservationType?: string | null;
 }) {
   const [tab, setTab] = useState<Tab>("move");
 
   return (
-    <section className="rounded-xl border border-black/10 bg-white p-5">
+    <section id="lot-operations" className="scroll-mt-24 rounded-xl border border-black/10 bg-white p-5">
       <h2 className="text-base font-semibold text-zinc-900">Inventory actions</h2>
       <div
         role="tablist"
@@ -505,7 +513,7 @@ export function SpecimenLotOperations({
       >
         {tab === "move" &&
           (storageUnits ? (
-            <MoveLotForm lot={lot} storageUnits={storageUnits} />
+            <MoveLotForm lot={lot} storageUnits={storageUnits} preservationType={preservationType} />
           ) : (
             <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
               Storage locations could not be loaded, so this lot cannot be moved right now. Reload

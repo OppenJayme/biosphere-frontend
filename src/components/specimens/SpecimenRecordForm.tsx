@@ -41,6 +41,7 @@ import { AccessionNumberInput } from "./AccessionNumberInput";
 import { AccessionNumberCheck } from "./AccessionNumberCheck";
 import { ConditionField } from "./ConditionField";
 import { OptionField } from "./OptionField";
+import { StorageUnitSelect } from "@/components/locations/StorageUnitSelect";
 import { ProvenanceSuggestions } from "./ProvenanceSuggestions";
 import { TaxonLookup } from "./TaxonLookup";
 import {
@@ -425,14 +426,17 @@ export function SpecimenRecordForm({
           ) : (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <Labeled name="storageUnitId" label="Storage location" required wide errors={errorsFor("storageUnitId")}>
-                <select id="storageUnitId" name="storageUnitId" defaultValue={defaults.storageUnitId} {...aria(field("storageUnitId"))} className={inputClasses}>
-                  <option value="">Select an active storage location</option>
-                  {storageUnits.map((unit) => (
-                    <option key={unit.id} value={unit.id}>
-                      {unit.label}
-                    </option>
-                  ))}
-                </select>
+                <StorageUnitSelect
+                  id="storageUnitId"
+                  name="storageUnitId"
+                  options={storageUnits}
+                  defaultValue={defaults.storageUnitId}
+                  preservationType={live.preservationType}
+                  placeholder="Select an active storage location"
+                  invalid={field("storageUnitId").invalid}
+                  describedBy={field("storageUnitId").describedBy}
+                  className={inputClasses}
+                />
               </Labeled>
               <Labeled name="conditionClass" label="Condition" required errors={errorsFor("conditionClass")}>
                 <ConditionField id="conditionClass" name="conditionClass" defaultValue={defaults.conditionClass} emptyLabel="Select a condition" invalid={field("conditionClass").invalid} describedBy={field("conditionClass").describedBy} className={inputClasses} onValueChange={refreshLive} />
